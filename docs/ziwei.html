@@ -833,6 +833,28 @@ footer .disc .sub{display:block;margin-top:12px}
 .musichint::after{content:"";position:absolute;left:22px;top:100%;border:7px solid transparent;border-top-color:var(--purple-glow)}
 .musichint.show{display:block;opacity:1;transform:translateY(0);animation:hintBob 2.2s ease-in-out infinite}
 @keyframes hintBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+/* ===== 專業化精簡（v.30.1）：預設生效；任一項要還原，把程式最上方 ZW_PRO 該項改 0（會加上 html.zr-<項目> 恢復原樣） ===== */
+html:not(.zr-hdver) header .hdver{display:none}
+html:not(.zr-hdmeta) header .meta{display:none}
+html:not(.zr-musichint) #musicHint{display:none!important}
+html:not(.zr-footer) footer .ftcopy-old{display:none}
+html.zr-footer footer .ftcopy-pro{display:none}
+@media(max-width:600px){
+  html:not(.zr-compact) .musicwrap{left:12px;bottom:14px}
+  html:not(.zr-compact) .musicfab{width:42px;height:42px;padding:0;justify-content:center;border-radius:50%}
+  html:not(.zr-compact) .musicfab .mtxt{display:none}
+  html:not(.zr-compact) .pdffab{right:12px;bottom:14px}
+  html:not(.zr-compact) .pdffabbtn{padding:11px 17px;font-size:.86rem;letter-spacing:1px;box-shadow:0 10px 24px -10px var(--purple-glow),0 0 0 3px rgba(255,255,255,.55)}
+}
+.pwdemo-wrap{margin:4px 0 14px}
+.pwdemo-wrap>summary{list-style:none;cursor:pointer;text-align:center;font-family:"LXGW WenKai TC",serif;font-size:.95rem;letter-spacing:3px;color:#6f5210;
+  padding:11px 0;border-top:1px dashed rgba(201,165,97,.65);border-bottom:1px dashed rgba(201,165,97,.65);transition:background .2s}
+.pwdemo-wrap>summary::-webkit-details-marker{display:none}
+.pwdemo-wrap>summary::after{content:"";display:inline-block;width:7px;height:7px;margin-left:10px;border-right:1.5px solid #a9801c;border-bottom:1.5px solid #a9801c;transform:translateY(-3px) rotate(45deg);transition:transform .2s}
+.pwdemo-wrap[open]>summary::after{transform:translateY(1px) rotate(-135deg)}
+.pwdemo-wrap>summary:hover{background:rgba(201,165,97,.08)}
+.pwdemo-wrap[open]>summary{margin-bottom:12px}
+.pwtiers.pwtop{margin:6px 0 16px}
 
 /* ===== 評分系統 ===== */
 .scorereveal{text-align:center;margin:8px 0 4px}
@@ -2916,8 +2938,9 @@ header .zf-badge+.hdver{margin-top:10px}
   <div class="disc">本系統採用真實曆法演算（農曆轉換、二十四節氣、六十甲子、紫微星系安星法則），結果具命理參考依據。然命理之說重在「知命而後造命」，吉凶皆為趨勢，非定數。本站內容僅供自我參詳與娛樂，重大抉擇仍請審慎獨立判斷。<span class="sub" style="opacity:.85">※ 演算說明：曆法推算適用 1900 年 1 月 31 日（庚子年正月初一）至 2100 年。節氣與立春定年採太陽視黃經演算，達「分」級精度，恰逢交節當日者亦能依出生時刻自動判定年柱／月柱邊界（天文模型誤差約數分鐘，臨界數分鐘內者仍建議再行核對）；農曆閏月以該月月份排盤。</span></div>
   <div class="ftcontact">聯絡我們（聖源大師）<span class="ctu">客服 LINE：<a href="https://line.me/R/ti/p/@910imdmw" target="_blank" rel="noopener">@910imdmw</a></span><span class="ctdot"> · </span><span class="ctu">服務時間：平日 08:00–20:00</span></div>
   <div class="ftlegal"><a onclick="openLegal('terms')">服務條款</a><span class="ftsep">·</span><a onclick="openLegal('disclaimer')">免責聲明</a><span class="ftsep">·</span><a onclick="openLegal('privacy')">隱私權政策</a></div>
-  <div class="ftcopy">© 2026 人生實用說明書系統 · 保留一切權利</div>
-  <div>© 2026 人生實用說明書系統．聖源大師 版權所有 · 願君順遂 · ☯</div>
+  <div class="ftcopy ftcopy-pro">© 2026 人生實用說明書系統．聖源大師 版權所有</div>
+  <div class="ftcopy ftcopy-old">© 2026 人生實用說明書系統 · 保留一切權利</div>
+  <div class="ftcopy-old">© 2026 人生實用說明書系統．聖源大師 版權所有 · 願君順遂 · ☯</div>
   <div class="ftver" id="siteVersion"></div>
 </footer>
 
@@ -2927,7 +2950,31 @@ header .zf-badge+.hdver{margin-top:10px}
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
 /* ================= 站台版本（改版只需改這裡） ================= */
 const SITE_VERSION="v2.3.2";
-const SITE_VERSION_DATE="2026.11.27.11";
+const SITE_VERSION_DATE="2026.11.30.1";
+/* ================= 專業化精簡開關（v.30.1）=================
+   1＝啟用新版、0＝還原舊樣。哪一項不喜歡，把那一項改成 0 再部署即可，其餘不受影響。
+   footer      頁尾兩行版權合併為一行（拿掉 ☯）
+   hdVer       標題下方的版本號隱藏（頁尾仍保留）
+   hdMeta      標題下方「曆法引擎／命盤系統／適用範圍」三行規格隱藏
+   musicHint   「輕觸畫面開啟音樂」提示泡泡隱藏
+   groupSys    命理系統選單分成「專業命書／延伸趣味」兩組
+   aiLine      付費頁「AI 分析文本…ChatGPT／Claude」改成「命盤資料匯出」
+   compactFloat 手機版音樂鈕縮成圓形圖示、PDF 鈕縮小
+   payFirst    付費頁方案價格移到最上方、範例畫面改成可展開 */
+const ZW_PRO={footer:1,hdVer:1,hdMeta:1,musicHint:1,groupSys:1,aiLine:1,compactFloat:1,payFirst:1};
+(function(){
+  const R={footer:'footer',hdVer:'hdver',hdMeta:'hdmeta',musicHint:'musichint',compactFloat:'compact'};
+  for(const k in R)if(!ZW_PRO[k])document.documentElement.classList.add('zr-'+R[k]);
+  if(ZW_PRO.groupSys){try{
+    const sel=document.getElementById('system');if(!sel)return;
+    const cur=sel.value,byV={};sel.querySelectorAll('option').forEach(o=>{byV[o.value]=o;});
+    const G=[['專業命書',['comp','palm','huangli']],['延伸趣味',['mige','guigua','west','tarot','vedic','num']]];
+    const frag=document.createDocumentFragment();
+    G.forEach(([lab,vs])=>{const g=document.createElement('optgroup');g.label=lab;vs.forEach(v=>{if(byV[v]){g.appendChild(byV[v]);delete byV[v];}});frag.appendChild(g);});
+    Object.keys(byV).forEach(v=>frag.lastChild.appendChild(byV[v]));   // 日後新增的系統自動歸到最後一組，不會消失
+    sel.innerHTML='';sel.appendChild(frag);sel.value=cur;
+  }catch(e){}}
+})();
 /* iOS 裝置標記（含偽裝成 Mac 的 iPad）：列印 CSS 用它把封面/封底改成 AirPrint 安全版面 */
 try{const ua=navigator.userAgent;if(/Safari\//.test(ua)&&!/Chrome|Chromium|CriOS|Edg|OPR|FxiOS|Firefox|Android|iPad|iPhone|iPod/.test(ua)&&!(navigator.maxTouchPoints>1))document.documentElement.classList.add('mac-safari');if(/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1&&!/Android/.test(ua))||(/Safari\//.test(ua)&&!/Chrome|Chromium|CriOS|Edg|OPR|FxiOS|Firefox|Android/.test(ua)))document.documentElement.classList.add('ios-dev');}catch(e){}
 /* ================= 多語系 v1（2026.11.28）：語言選擇＋簡體中文 =================
@@ -3116,7 +3163,7 @@ function zwLoadDict(){
   });
   setTimeout(done,6000);   // 保險：最多藏 6 秒
 }
-const __ZH_ATTR=['placeholder','title','aria-label','alt'];
+const __ZH_ATTR=['placeholder','title','aria-label','alt','label'];
 function __zhSkip(el){return !el||el.nodeName==='SCRIPT'||el.nodeName==='STYLE'||el.nodeName==='TEXTAREA'||(el.closest&&el.closest('[data-noconv]'));}
 function __xSpace(t,c){
   if(ZW_LANG!=='en'&&ZW_LANG!=='ko')return c;
@@ -3136,7 +3183,7 @@ function zhConvertNode(root){
     const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){return __zhSkip(n.parentNode)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;}});
     const list=[];let n;while((n=tw.nextNode()))list.push(n);
     for(const t of list){const v=t.nodeValue;if(__xDone.get(t)===v)continue;let c=zhS(v);if(c!==v)c=__xSpace(t,c);if(c!==v)t.nodeValue=c;if(__xReady())__xDone.set(t,c);}
-    const els=root.querySelectorAll?root.querySelectorAll('[placeholder],[title],[aria-label],[alt],input[type=button],input[type=submit]'):[];
+    const els=root.querySelectorAll?root.querySelectorAll('[placeholder],[title],[aria-label],[alt],optgroup[label],input[type=button],input[type=submit]'):[];
     const doEl=function(el){if(__zhSkip(el))return;let dn=__xDoneA.get(el);if(!dn){dn={};__xDoneA.set(el,dn);}for(const a of __ZH_ATTR){const v=el.getAttribute&&el.getAttribute(a);if(v&&dn[a]!==v){const c=zhS(v);if(c!==v)el.setAttribute(a,c);if(__xReady())dn[a]=c;}}
       if(el.nodeName==='INPUT'&&(el.type==='button'||el.type==='submit')&&el.value){const c=zhS(el.value);if(c!==el.value)el.value=c;}};
     if(root.nodeType===1)doEl(root);els.forEach(doEl);
@@ -8415,6 +8462,17 @@ let __kol=null;    // KOL 推薦碼 {code,name,discount,base,final}（付款時�
 let __pwTier='full';
 const ZW_TOOLS=['hehun','zeri','naming'];
 function __tierBase(){const P=__price||{};return __pwTier==='basic'?(P.basic||688):(P.promo||888);}
+/* 付費方案卡（v.30.1 抽成函式：ZW_PRO.payFirst 時放到付費區最上方） */
+function pwTiersHTML(top){return '<div class="pwtiers'+(top?' pwtop':'')+'">'+
+  '<label class="pwtier" data-tier="basic" onclick="pwTierSet(\'basic\')"><input type="radio" name="pwTier" value="basic">'+
+  '<div class="pwtier-h"><b>基本版</b><em id="pwTierBasicP">688 元</em></div>'+
+  '<i>'+(ZW_PRO.aiLine?'八字命盤完整分析（卷壹＋卷貳）、流年精批、今日運勢、命盤資料匯出、PDF 報告':'八字命盤完整分析（卷壹＋卷貳）、流年精批、今日運勢、AI 文本、PDF 報告')+'</i>'+
+  '<small>合婚、擇日、取名之後需要再單項加購，每項 <span class="pwAddonP">150 元</span></small></label>'+
+  '<label class="pwtier on" data-tier="full" onclick="pwTierSet(\'full\')"><input type="radio" name="pwTier" value="full" checked><span class="pwtier-badge">最划算</span>'+
+  '<div class="pwtier-h"><b>全套</b><em id="pwTierFullP">888 元</em></div>'+
+  '<i>基本版全部內容，再加上合婚・雙人合盤、個人擇日、取名建議三項工具</i>'+
+  '<small id="pwTierSave"></small></label>'+
+  '</div>';}
 function pwTierSet(t){__pwTier=t==='basic'?'basic':'full';document.querySelectorAll('.pwtier').forEach(function(e){e.classList.toggle('on',e.dataset.tier===__pwTier);const r=e.querySelector('input');if(r)r.checked=(e.dataset.tier===__pwTier);});updatePriceUI();}
 function updatePriceUI(){
   const P=__price||{},cur=__priceCurrency();
@@ -11241,6 +11299,7 @@ function render(name,gender,sol,lunar,bz,zw,wx,adv,scores,fam,subText){
     <div class="pwlock">鎖</div>
     <h3>解鎖 ${name} 的完整命理精析</h3>
     <div class="pwsub">以上命盤十二宮、八字四柱與大運流轉皆可免費瀏覽；以下為深度付費內容</div>
+    ${ZW_PRO.payFirst?pwTiersHTML(true):''}
     <div class="pwvols">
       <div class="pwvol"><div class="pwvol-h"><span>壹</span>命書精析</div><ul>
         <li>命盤綜合評分（整體＋六大維度）</li>
@@ -11259,13 +11318,14 @@ function render(name,gender,sol,lunar,bz,zw,wx,adv,scores,fam,subText){
         <li>個人農民曆 .ics：365 天宜忌匯入手機</li>
       </ul></div>
       <div class="pwvol"><div class="pwvol-h"><span>參</span>實用工具</div><ul>
-        <li>AI 分析文本：帶著命盤去問 ChatGPT／Claude</li>
+        <li>${ZW_PRO.aiLine?'命盤資料匯出：完整結構化文本，便於延伸研究':'AI 分析文本：帶著命盤去問 ChatGPT／Claude'}</li>
         <li>一鍵下載 PDF 典藏報告</li>
         <li class="pwplus"><em>全套／加購</em>合婚・雙人合盤：契合度與適合成家的年份</li>
         <li class="pwplus"><em>全套／加購</em>個人擇日：結婚、搬家、開業等 9 類</li>
         <li class="pwplus"><em>全套／加購</em>取名建議：近 500 個好字、8 種風格、可選單名</li>
       </ul></div>
     </div>
+    ${ZW_PRO.payFirst?'<details class="pwdemo-wrap"><summary>看解鎖後的實際畫面（範例）</summary>':''}
     <div class="pwdemo-h"><span>解鎖後的實際畫面</span><i>以下為範例，解鎖後依您的命盤即時產生</i></div>
     <div class="pwdemo">
       <div class="pwd"><div class="pwd-t"><b>合婚批書</b><em>範例</em></div>
@@ -11282,16 +11342,8 @@ function render(name,gender,sol,lunar,bz,zw,wx,adv,scores,fam,subText){
         <div class="pwd-nm"><b>林芯語</b><span>89 分</span></div>
         <div class="pwd-sub">三才五格皆吉・補喜用神・可選溫文儒雅等 8 種風格</div></div>
     </div>
-    <div class="pwtiers">
-      <label class="pwtier" data-tier="basic" onclick="pwTierSet('basic')"><input type="radio" name="pwTier" value="basic">
-        <div class="pwtier-h"><b>基本版</b><em id="pwTierBasicP">688 元</em></div>
-        <i>八字命盤完整分析（卷壹＋卷貳）、流年精批、今日運勢、AI 文本、PDF 報告</i>
-        <small>合婚、擇日、取名之後需要再單項加購，每項 <span class="pwAddonP">150 元</span></small></label>
-      <label class="pwtier on" data-tier="full" onclick="pwTierSet('full')"><input type="radio" name="pwTier" value="full" checked><span class="pwtier-badge">最划算</span>
-        <div class="pwtier-h"><b>全套</b><em id="pwTierFullP">888 元</em></div>
-        <i>基本版全部內容，再加上合婚・雙人合盤、個人擇日、取名建議三項工具</i>
-        <small id="pwTierSave"></small></label>
-    </div>
+    ${ZW_PRO.payFirst?'</details>':''}
+    ${ZW_PRO.payFirst?'':pwTiersHTML(false)}
     <div class="pwsafe">
       <div><span>即</span><b>付款後立即開通</b><i>綠界確認入帳後，自動打開完整報告</i></div>
       <div><span>復</span><b>換手機也找得回</b><i>新裝置輸入相同姓名與生辰，自動恢復，不限期限</i></div>
