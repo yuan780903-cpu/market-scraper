@@ -674,7 +674,7 @@ function renderProspects(){
   });
   // 篩選後可一鍵把這批名單加進「拜訪行程」（智慧拜訪規劃的指定加入清單）
   const pickedKeys = new Set((smartCfg.picks||[]).map(x=>x.key));
-  const addable = res.filter(p=>!pickedKeys.has('p'+p.id) && p.address && !isDropped(p.id));
+  const addable = res.filter(p=>!pickedKeys.has(pkP(p)) && p.address && !isDropped(p.id));
   h += `<div class="count">符合 ${res.length} 筆${res.length>pLimit?`（顯示前 ${pLimit} 筆，可搜尋縮小範圍）`:''}</div>`;
   if(addable.length){
     h += `<div class="btn-row" style="margin:0 0 8px"><button class="btn btn-pri" onclick="prospAddAllToRoute()">＋ 將篩選後 ${addable.length} 筆加入拜訪行程</button></div>`;
@@ -693,8 +693,8 @@ function renderProspects(){
       const pill = dropped?`${dropTag}<span class="badge b-${p.category}">${p.category}</span>${areaTag}`
         :(di?`<span class="badge ${di.cls}">${di.txt}</span>${areaTag}${trackTag}${tag}`:`<span class="badge b-${p.category}">${p.category}</span>${areaTag}${trackTag}${tag}`);
       const dropSub = (dropped&&o&&o.droppedReason)?`<div class="sub" style="color:var(--muted)">放棄原因：${esc(o.droppedReason)}</div>`:'';
-      const inRoute = pickedKeys.has('p'+p.id);
-      const addBtn = (p.address&&!dropped) ? `<button class="btn btn-out" style="flex:none;padding:6px 10px;font-size:13px;${inRoute?'color:var(--green);border-color:var(--green)':''}" onclick="event.stopPropagation();prospAddToRoute('${p.id}')">${inRoute?'✅ 已加入':'＋ 行程'}</button>` : '';
+      const inRoute = pickedKeys.has(pkP(p));
+      const addBtn = (p.address&&!dropped) ? `<button class="btn btn-out" style="flex:none;padding:6px 10px;font-size:13px;${inRoute?'color:var(--green);border-color:var(--green)':''}" onclick="event.stopPropagation();${inRoute?`prospAddToRoute('${p.id}')`:`routeAskDay('prosp','${p.id}')`}">${inRoute?'✅ 已排':'🗓 排路線'}</button>` : '';
       return `<div class="item" onclick="viewProspect('${p.id}')">
         <div class="avatar" style="background:${colorFor(p.name)}">${esc((p.name||'?').trim().charAt(0))}</div>
         <div class="body"><div class="nm">${esc(p.name)}</div><div class="sub">${esc([p.region,p.address].filter(Boolean).join(' · '))}</div>${dropSub}<div class="meta" style="margin-top:5px">${pill}</div></div>
@@ -720,9 +720,28 @@ function setPRegion(r){ pFilter.region=r; pFilter.town=''; pLimit=60; renderPros
 function setPTown(t){ pFilter.town=t; pLimit=60; renderProspects(); }
 function setPArea(k){ pFilter.area=k; pLimit=60; renderProspects(); }
 // 把一筆目標名單做成「智慧拜訪規劃」的指定加入項目（與 smartPool 同結構）
+function pkP(p){ return (p&&p.src==='agr')?p.id:'p'+p.id; }   // 農業儀表板名單用同一把鑰匙,兩邊加入不重複
+// 加入排路線:先選哪天去(本週＋下週,或不指定讓一週排程自動分配);已產生的一週路線會直接放進那天
+function routeAskDay(kind,id){
+  const it = kind==='cust' ? (()=>{const c=findCust(id); return c&&custPickItem(c);})() : (()=>{const p=SEED.find(x=>x.id===id); return p&&prospPickItem(p);})();
+  if(!it) return; if(!it.address){ toast('沒有地址，無法排路線'); return; }
+  window._rtAsk=it; const today=todayStr(), m=thisMonday(); let h=`<div style="font-size:15px;font-weight:700;margin-bottom:8px">${esc(it.name)}</div><div class="tagline" style="margin-bottom:10px">選哪天去拜訪（已產生的一週路線會直接排進那天）</div>`;
+  [[0,'本週'],[7,'下週']].forEach(([off,lb])=>{ h+=`<div style="font-size:12.5px;color:var(--muted);margin:8px 0 4px">${lb}</div><div class="wdays">`;
+    for(let i=0;i<7;i++){ const d=addDays(m,off+i); if(d<today) continue; const wd=new Date(d+'T00:00:00').getDay(); h+=`<button type="button" class="chip" onclick="routeAddWithDay('${d}')">週${WD_NAME[wd]} ${d.slice(5)}${d===today?'・今':''}</button>`; }
+    h+=`</div>`; });
+  h+=`<div class="btn-row" style="margin-top:14px"><button class="btn btn-out" onclick="routeAddWithDay('')">📅 不指定日期（自動分配）</button></div>`;
+  openModal('🗓 加入排路線', h);
+}
+function routeAddWithDay(d){
+  const it=window._rtAsk; if(!it) return; closeModal();
+  if(!smartCfg.picks.some(x=>x.key===it.key)) smartCfg.picks.push(Object.assign({},it,{day:d,src:it.src||'戰情室'}));
+  const p=weekCfg.wplan; let put=false;
+  if(d&&p&&p.days&&p.days[d]&&!Object.values(p.days).flat().some(t=>(t.name+t.address)===(it.name+it.address))){ p.days[d].push(Object.assign({},it,{reason:'指定',sort:-1,overdue:false,_pk:it.key})); weekRebuildDay(d); put=true; }
+  savePicks(); sfx('success'); toast(`🗓 已加入排路線${d?'（'+d.slice(5)+(put?'，已排進當天路線':'')+'）':''}`); render();
+}
 function prospPickItem(p){
   const exIds=existingProspectIds();
-  return {key:'p'+p.id, kind:'prosp', id:p.id, name:p.name, channel:p.category||'其他',
+  return {key:pkP(p), kind:'prosp', id:p.id, name:p.name, channel:p.category||'其他',
     status:exIds.has(p.id)?'existing':'cold', grade:(overlay[p.id]&&overlay[p.id].grade)||'',
     address:p.address||'', phone:p.phone||'', district:district(p.address),
     organic:p.category==='有機農戶'?'org':'non', area:areaVal(p), region:p.region, dwell:SMART_DWELL, fixed:''};
@@ -730,10 +749,13 @@ function prospPickItem(p){
 function prospAddToRoute(id){
   const p=SEED.find(x=>x.id===id); if(!p) return;
   if(!p.address){ toast('此名單沒有地址，無法排入行程'); return; }
-  if(smartCfg.picks.some(x=>x.key==='p'+id)){ toast('已在拜訪行程名單中'); renderProspects(); return; }
+  if(smartCfg.picks.some(x=>x.key===pkP(p))){ toast('已在排路線待排清單（到「排路線」可改日或移除）'); renderProspects(); return; }
   smartCfg.picks.push(prospPickItem(p)); sfx('success'); toast('已加入拜訪行程：'+p.name); renderProspects();
 }
 function prospAddAllToRoute(){
+  const tot=(document.querySelector('[onclick="prospAddAllToRoute()"]')||{}).textContent||''; const m=tot.match(/(\d+)\s*筆/); const cnt=m?+m[1]:0;
+  const lim=60; let over=0;
+  if(cnt>lim && !confirm(`篩選結果共 ${cnt} 筆，一週跑不完。\n要加入前 ${lim} 筆嗎？（建議先用縣市／鄉鎮／面積縮小範圍）`)) return;
   const core = pFilter.region ? countyCore(pFilter.region) : '';
   const q = pFilter.q.trim();
   const exist=new Set(smartCfg.picks.map(x=>x.key));
@@ -745,10 +767,11 @@ function prospAddAllToRoute(){
     if(pFilter.town && prospTown(p,core)!==pFilter.town) return;
     if(pFilter.area && !inAreaBand(p,pFilter.area)) return;
     if(q){ const blob=(p.name+p.address+p.phone+p.contact+p.region); if(!blob.includes(q)) return; }
-    if(!p.address || exist.has('p'+p.id)) return;
-    smartCfg.picks.push(prospPickItem(p)); exist.add('p'+p.id); n++;
+    if(!p.address || exist.has(pkP(p))) return;
+    if(n>=lim) { over++; return; }
+    smartCfg.picks.push(prospPickItem(p)); exist.add(pkP(p)); n++;
   });
-  if(n){ sfx('success'); toast(`已加入 ${n} 筆到拜訪行程，可到「排路線」排程`); } else toast('沒有可加入的名單');
+  if(n){ sfx('success'); toast(`已加入 ${n} 筆到排路線待排清單${over?`（其餘 ${over} 筆未加入）`:''}`); } else toast('沒有可加入的名單');
   renderProspects();
 }
 // 與 renderProspects 內 inStatus 同邏輯（供 prospAddAllToRoute 使用）
@@ -796,6 +819,7 @@ function viewProspect(id){
   h+=`<div class="field-2">
       <div class="field"><label>上次拜訪日</label>${rocDateInput('p-last',o.last)}</div>
       <div class="field"><label>下次拜訪日</label>${rocDateInput('p-next',o.next)}</div></div>`;
+  if(p.address&&!o.dropped) h+=`<div class="btn-row" style="margin-bottom:8px">${(smartCfg.picks||[]).some(x=>x.key===pkP(p))?`<button class="btn btn-out" style="color:var(--green);border-color:var(--green)" onclick="closeModal();go('route')">✅ 已在排路線 → 前往</button>`:`<button class="btn btn-pri" onclick="routeAskDay('prosp','${id}')">🗓 加入排路線（選哪天去）</button>`}</div>`;
   h+=`<div class="btn-row"><button class="btn btn-out" onclick="visitForm('prosp','${id}')">📍 記錄拜訪</button>
       <button class="btn btn-gray" onclick="saveProspectSchedule('${id}')">儲存排程</button></div>`;
   h+=`</div>`;
@@ -1446,7 +1470,7 @@ function renderCustResults(){
           const itag=c.inactive?`<span class="badge" style="background:#9a9a8a;color:#fff">⏸️ 停用</span>`:'';
           const pill=(c.inactive?'':(di?`<span class="badge ${di.cls}">${di.txt}</span>`:''))+gtag+otag+itag;
           const inRoute=pickedKeys.has('c'+c.id);
-          const addBtn = c.address ? `<button class="btn btn-out" style="flex:none;padding:6px 10px;font-size:13px;${inRoute?'color:var(--green);border-color:var(--green)':''}" onclick="event.stopPropagation();custAddToRoute('${c.id}')">${inRoute?'✅ 已加入':'＋ 行程'}</button>` : '';
+          const addBtn = c.address ? `<button class="btn btn-out" style="flex:none;padding:6px 10px;font-size:13px;${inRoute?'color:var(--green);border-color:var(--green)':''}" onclick="event.stopPropagation();${inRoute?`custAddToRoute('${c.id}')`:`routeAskDay('cust','${c.id}')`}">${inRoute?'✅ 已排':'🗓 排路線'}</button>` : '';
           h+=`<div class="item" onclick="viewCustomer('${c.id}')">
             <div class="avatar" style="background:${colorFor(c.name)}">${esc((c.name||'?').trim().charAt(0))}</div>
             <div class="body"><div class="nm">${esc(c.name)}</div><div class="sub">${esc(pickPhone(c.phone)||'—')}</div>${pill?`<div class="meta" style="margin-top:5px">${pill}</div>`:''}</div>
@@ -3257,7 +3281,7 @@ function weekFilterPool(){
   const narrowGeo = cores.length>0 || towns.length>0;
   const out=[];
   if(okType('cust')) customers.forEach(c=>{ if(c.inactive||!c.address)return; if(cores.length&&!cores.some(core=>normR(c.address).includes(core)))return; const ch=TYPE2CHAN[c.type]||c.type||'其他'; if(!okChan(ch))return; if(!okTown(district(c.address)))return; if(!okGrade(c.grade))return; out.push({key:'c'+c.id,kind:'cust',id:c.id,name:c.name,channel:ch,status:'existing',grade:c.grade||'',address:c.address,phone:c.phone||'',district:district(c.address)}); });
-  if(okType('prosp')) SEED.forEach(p=>{ if(!p.address)return; if(overlay[p.id]&&overlay[p.id].dropped)return; if(!overlay[p.id]&&!narrowGeo)return; if(cores.length&&!(regs.some(rg=>normR(p.region||'')===normR(rg))||cores.some(core=>normR(p.address).includes(core))))return; if(!okChan(p.category||'其他'))return; if(!okTown(district(p.address)))return; const g=(overlay[p.id]&&overlay[p.id].grade)||''; if(!okGrade(g))return; out.push({key:'p'+p.id,kind:'prosp',id:p.id,name:p.name,channel:p.category||'其他',status:exIds.has(p.id)?'existing':'cold',grade:g,address:p.address,phone:p.phone||'',district:district(p.address)}); });
+  if(okType('prosp')) SEED.forEach(p=>{ if(!p.address)return; if(overlay[p.id]&&overlay[p.id].dropped)return; if(!overlay[p.id]&&!narrowGeo)return; if(cores.length&&!(regs.some(rg=>normR(p.region||'')===normR(rg))||cores.some(core=>normR(p.address).includes(core))))return; if(!okChan(p.category||'其他'))return; if(!okTown(district(p.address)))return; const g=(overlay[p.id]&&overlay[p.id].grade)||''; if(!okGrade(g))return; out.push({key:pkP(p),kind:'prosp',id:p.id,name:p.name,channel:p.category||'其他',status:exIds.has(p.id)?'existing':'cold',grade:g,address:p.address,phone:p.phone||'',district:district(p.address)}); });
   out.sort((a,b)=>(a.district||'').localeCompare(b.district||'','zh-Hant')||(a.name||'').localeCompare(b.name||'','zh-Hant'));
   return out;
 }
@@ -3533,7 +3557,7 @@ function smartPool(){
   }
   if(f.src!=='cust'){
     SEED.forEach(p=>{
-      pool.push({key:'p'+p.id,kind:'prosp',id:p.id,name:p.name,channel:p.category||'其他',status:exIds.has(p.id)?'existing':'cold',grade:(overlay[p.id]&&overlay[p.id].grade)||'',address:p.address||'',phone:p.phone||'',district:district(p.address),organic:p.category==='有機農戶'?'org':'non',area:areaVal(p),region:p.region});
+      pool.push({key:pkP(p),kind:'prosp',id:p.id,name:p.name,channel:p.category||'其他',status:exIds.has(p.id)?'existing':'cold',grade:(overlay[p.id]&&overlay[p.id].grade)||'',address:p.address||'',phone:p.phone||'',district:district(p.address),organic:p.category==='有機農戶'?'org':'non',area:areaVal(p),region:p.region});
     });
   }
   const kw=(f.kw||'').trim().toLowerCase();
@@ -4225,7 +4249,8 @@ function weekTargets(dates){
   }
   smartCfg.picks.forEach(p=>{
     const k=(p.name||'')+(p.address||''); if(seen.has(k))return; seen.add(k);
-    targets.push({kind:p.kind,id:p.id,name:p.name,channel:p.channel||'其他',grade:p.grade||'',address:p.address||'',phone:p.phone||'',district:p.district||district(p.address||''),status:p.status||'',reason:p.src?('指定・'+p.src):'指定',sort:-1,overdue:false,dwell:p.dwell,fixed:p.fixed,day:p.day||'',_pk:p.key});
+    const ag=(p.kind==='agr'&&SEED.some(x=>x.id===p.key));   // 從儀表板加入的,對應到已併入的名單,拜訪紀錄才記得到
+    targets.push({kind:ag?'prosp':p.kind,id:ag?p.key:p.id,name:p.name,channel:p.channel||'其他',grade:p.grade||'',address:p.address||'',phone:p.phone||'',district:p.district||district(p.address||''),status:p.status||'',reason:p.src?('指定・'+p.src):'指定',sort:-1,overdue:false,dwell:p.dwell,fixed:p.fixed,day:p.day||'',_pk:p.key});
   });
   return targets;
 }
