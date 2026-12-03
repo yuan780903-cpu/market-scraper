@@ -2896,10 +2896,19 @@ function renderRoute(){
   // ── 今日行程（讀已寫入存檔）──
   h+=`<div id="route-today">${renderTodayCard()}</div>`;
   // ── 當日規劃設定 ──
-  h+=`<div class="sec-title" style="margin-top:6px"><span class="bar"></span>當日路線規劃</div>`;
+  const wk=weekCfg.view!=='day';
+  h+=`<div class="wdays" style="margin:8px 0 2px"><button type="button" class="chip ${wk?'on':''}" onclick="setRouteView('week')">🗓 一週排程</button><button type="button" class="chip ${wk?'':'on'}" onclick="setRouteView('day')">📅 單日路線</button></div>`;
+  h+=`<div class="sec-title" style="margin-top:6px"><span class="bar"></span>${wk?'一週路線規劃':'當日路線規劃'}</div>`;
   h+=`<div class="card">`;
-  h+=`<div class="field"><label>拜訪日期</label>${rocDateInput('w-date',weekCfg.date)}</div>`;
-  h+=`<div class="field"><label>最多家數</label><input type="number" id="w-max" min="1" max="12" value="${weekCfg.maxPerDay}"></div>`;
+  if(wk){
+    const ws=weekCfg.start||thisMonday();
+    h+=`<div class="field"><label>週次（選該週任一天，自動對齊週一）</label>${rocDateInput('w-start',ws)}<div class="wdays" style="margin-top:6px"><button type="button" class="chip" onclick="setWeekStart(0)">本週</button><button type="button" class="chip" onclick="setWeekStart(7)">下週</button><button type="button" class="chip" onclick="setWeekStart(14)">下下週</button></div><div class="tagline" style="margin-top:4px">${ws} ～ ${addDays(ws,6)}</div></div>`;
+    h+=`<div class="field"><label>出訪日</label><div class="wdays">${[1,2,3,4,5,6,0].map(wd=>{ const dd=addDays(ws,wd===0?6:wd-1), past=dd<todayStr(); return `<button type="button" class="chip ${weekCfg.days.includes(wd)?'on':''}" style="${past?'opacity:.45;text-decoration:line-through':''}" onclick="toggleWeekDay(${wd})">週${WD_NAME[wd]} ${dd.slice(5)}</button>`; }).join('')}</div>${ws<=todayStr()&&addDays(ws,6)>=todayStr()?'<div class="tagline" style="margin-top:4px">已過的日子不會排入。</div>':''}</div>`;
+    h+=`<div class="field"><label>每日最多家數</label><input type="number" id="w-max" min="1" max="12" value="${weekCfg.maxPerDay}"></div>`;
+  } else {
+    h+=`<div class="field"><label>拜訪日期</label>${rocDateInput('w-date',weekCfg.date)}</div>`;
+    h+=`<div class="field"><label>最多家數</label><input type="number" id="w-max" min="1" max="12" value="${weekCfg.maxPerDay}"></div>`;
+  }
   h+=weekDDOne('mode','_ddMode','排入對象',[{v:'all',t:'到期＋依分級建議（推薦）'},{v:'due',t:'只排已設下次拜訪日'},{v:'none',t:'只排我手動挑選的'}]);
   // 篩選：點開打勾清單下拉複選（不選＝全部）
   h+=weekDD('custTypes','_ddType','客戶類型',[{v:'cust',t:'既有客戶'},{v:'prosp',t:'目標客戶'}]);
@@ -2917,8 +2926,13 @@ function renderRoute(){
   // ── 出發/回家/時間（可收合，供每日智慧時間排序）──
   h+=renderLocCard();
   // ── 產生當日路線 ──
-  h+=`<div class="btn-row"><button class="btn btn-pri" onclick="planWeek()">📅 產生當日路線</button></div>`;
-  h+=`<div id="week-result">${weekCfg.plan?renderPlanResult():(weekCfg._last||'')}</div>`;
+  if(wk){
+    h+=`<div class="btn-row"><button class="btn btn-pri" onclick="planWeekly()">🗓 產生一週路線</button></div>`;
+    h+=`<div id="week-result">${weekCfg.wplan?renderWeekResult():(weekCfg._wlast||'')}</div>`;
+  } else {
+    h+=`<div class="btn-row"><button class="btn btn-pri" onclick="planWeek()">📅 產生當日路線</button></div>`;
+    h+=`<div id="week-result">${weekCfg.plan?renderPlanResult():(weekCfg._last||'')}</div>`;
+  }
   viewHTML(h);
   if(smartCfg._kwFocus){ const el=$('#sm-kw'); if(el){ el.focus(); el.setSelectionRange(el.value.length,el.value.length); } smartCfg._kwFocus=false; }
 }
@@ -3369,7 +3383,7 @@ let smartCfg = {
   endLoc:'', endTime:'17:00',
   lunchStart:'12:00', lunchEnd:'13:00', lunchLoc:'',
   f:{ src:'', organic:'', regions:[], channel:'', area:'', grade:'', kw:'' },
-  picks:[],   // {key,kind,id,name,channel,grade,address,phone,district,organic,area,dwell,fixed}
+  picks:(function(){ try{ const v=JSON.parse(localStorage.getItem('crm_route_inbox')); return Array.isArray(v)?v:[]; }catch(e){ return []; } })(),   // 待排清單(本機持久化;農業儀表板也會寫入) {key,kind,id,name,channel,grade,address,phone,district,organic,area,dwell,fixed,day,src}
   _last:'', _inited:0, _poolOpen:0
 };
 function custAreaHa(c){ const n=parseFloat(c.plantArea); if(isNaN(n))return null; return n*(UNIT_HA[c.plantAreaUnit||'公頃']||1); }
@@ -3754,6 +3768,7 @@ function thisMonday(){ const d=new Date(); const w=d.getDay(); d.setDate(d.getDa
 function gradeFreq(g){ return GRADE_FREQ[g]||null; }
 function syncWeek(){
   const s=$('#w-date'); if(s)weekCfg.date=s.value||weekCfg.date;
+  const ws=$('#w-start'); if(ws&&ws.value) weekCfg.start=mondayOf(ws.value);
   const m=$('#w-max'); if(m)weekCfg.maxPerDay=Math.max(1,Math.min(12,+m.value||6));
   const dw=$('#w-dwell'); if(dw)weekCfg.dwell=Math.max(5,+dw.value||SMART_DWELL);
   // 區域為多選下拉，由 weekDDPick 直接維護 weekCfg.regions；排入對象 mode 由 weekDDSet 維護
@@ -4184,6 +4199,153 @@ function showInAppWarning(){
     <div class="wbtns"><button class="wcopy" onclick="copyAppUrl()">複製網址</button><button class="wok" onclick="document.getElementById('inapp-warn').remove()">知道了</button></div>`;
   document.body.appendChild(bar);
 }
+
+// ========== 一週排程(115.12 新增):一次排完整週,同鄉鎮集中同一天,可逐站改日 ==========
+function mondayOf(d){ const x=new Date(d+'T00:00:00'); if(isNaN(x)) return thisMonday(); const w=x.getDay(); x.setDate(x.getDate()+(w===0?-6:1-w)); return ymdLocal(x); }
+function setRouteView(v){ syncWeek(); syncSmart(); weekCfg.view=v; renderRoute(); }
+function setWeekStart(off){ syncWeek(); syncSmart(); weekCfg.start=addDays(thisMonday(),off); weekCfg.wplan=null; weekCfg._wlast=''; renderRoute(); }
+function savePicks(){ try{ localStorage.setItem('crm_route_inbox', JSON.stringify(smartCfg.picks||[])); }catch(e){} }
+window.addEventListener('storage', e=>{ if(e.key==='crm_route_inbox'){ try{ smartCfg.picks=JSON.parse(e.newValue)||[]; }catch(_){} if(tab==='route'||tab==='prospects') render(); } });
+function weekTargets(dates){
+  const weekEnd=dates[dates.length-1].date;
+  const includeGrade=weekCfg.mode==='all';
+  let targets=weekCfg.mode==='none'?[]:collectVisitTargets(weekCfg.regions,weekEnd,includeGrade);
+  const seen=new Set(); targets.forEach(t=>seen.add(t.name+t.address));
+  const exIds=existingProspectIds();
+  const regs=weekCfg.regions||[]; const cores=regs.map(r=>normR(r).replace(/[縣市]$/,'')).filter(Boolean);
+  if((routeCfg.rules||[]).some(r=>r.status||r.channel||r.grade)){
+    let pool=[];
+    customers.forEach(c=>{ if(c.inactive||!c.address)return; if(!cores.length||cores.some(core=>normR(c.address).includes(core))) pool.push({kind:'cust',id:c.id,name:c.name,channel:TYPE2CHAN[c.type]||c.type,status:'existing',grade:c.grade||'',address:c.address,phone:c.phone,district:district(c.address),due:dueInfo(c)}); });
+    SEED.forEach(p=>{ if(!p.address)return; if(!cores.length||regs.some(rg=>normR(p.region)===normR(rg))||cores.some(core=>normR(p.address).includes(core))) pool.push({kind:'prosp',id:p.id,name:p.name,channel:p.category,status:exIds.has(p.id)?'existing':'cold',grade:'',address:p.address,phone:p.phone,district:district(p.address),due:dueInfo(overlay[p.id])}); });
+    const used=new Set(); const byDue=(a,b)=>((a.due?a.due.sort:999)-(b.due?b.due.sort:999));
+    routeCfg.rules.forEach(r=>{ if(!(r.status||r.channel||r.grade))return;
+      pool.filter(x=>!used.has(x.name+x.address)&&!seen.has(x.name+x.address)&&(!r.status||x.status===r.status)&&(!r.channel||x.channel===r.channel)&&(!r.grade||x.grade===r.grade)).sort(byDue).slice(0,r.n).forEach(x=>{ used.add(x.name+x.address); seen.add(x.name+x.address); targets.push(Object.assign({},x,{reason:'加料',sort:x.due?x.due.sort:998,overdue:x.due?x.due.sort<0:false})); }); });
+  }
+  smartCfg.picks.forEach(p=>{
+    const k=(p.name||'')+(p.address||''); if(seen.has(k))return; seen.add(k);
+    targets.push({kind:p.kind,id:p.id,name:p.name,channel:p.channel||'其他',grade:p.grade||'',address:p.address||'',phone:p.phone||'',district:p.district||district(p.address||''),status:p.status||'',reason:p.src?('指定・'+p.src):'指定',sort:-1,overdue:false,dwell:p.dwell,fixed:p.fixed,day:p.day||'',_pk:p.key});
+  });
+  return targets;
+}
+function planWeekly(){
+  syncWeek(); syncSmart(); syncRoute();
+  weekCfg.start=mondayOf(weekCfg.start||thisMonday());
+  const today=todayStr();
+  const dates=wizDates().filter(d=>d.date>=today);   // 已過的日子不排
+  if(!dates.length){ toast(weekCfg.days.length?'這週的出訪日都已過，請選下週':'請至少選一個出訪日'); return; }
+  const targets=weekTargets(dates);
+  const cap=weekCfg.maxPerDay||6;
+  const days={}; dates.forEach(d=>days[d.date]=[]);
+  const free=[];
+  // 指定了日期的(例如從農業儀表板指定週三)先放進該天
+  targets.forEach(t=>{ if(t.day && days[t.day] && days[t.day].length<cap) days[t.day].push(t); else free.push(t); });
+  // 同鄉鎮成群,急的群先排;每群優先放進已有同鄉鎮/同縣市的那天,再放最空的一天(同分取較早的日子)
+  const groups={}; free.forEach(t=>{ const k=t.district||'其他'; (groups[k]=groups[k]||[]).push(t); });
+  const gl=Object.entries(groups).map(([k,a])=>({k, a:a.sort((x,y)=>x.sort-y.sort), u:Math.min(...a.map(x=>x.sort)), core:countyCore(a[0].address||'')}))
+    .sort((a,b)=>a.u-b.u || b.a.length-a.a.length);
+  const overflow=[];
+  gl.forEach(g=>{ const rest=g.a.slice();
+    while(rest.length){
+      const ds=dates.map(d=>d.date).filter(d=>days[d].length<cap);
+      if(!ds.length){ overflow.push(...rest); break; }
+      const score=d=>{ const arr=days[d]; if(arr.some(x=>(x.district||'其他')===g.k)) return 0; if(g.core&&arr.some(x=>countyCore(x.address||'')===g.core)) return 1; if(!arr.length) return 2; return 3; };
+      ds.sort((a,b)=>score(a)-score(b) || days[a].length-days[b].length);
+      days[ds[0]].push(...rest.splice(0, cap-days[ds[0]].length));
+    } });
+  (weekCfg.extras||[]).forEach(x=>{ if(days[x.date]) days[x.date].push({kind:'extra', id:x.id, name:x.name||'約訪', channel:'其他', grade:'', address:x.address||'', phone:'', district:district(x.address||''), reason:'約訪', sort:-2, overdue:false, fixed:x.time}); });
+  const cfg=wizCfg();
+  weekCfg.wplan={start:weekCfg.start, dates, cfg, days, buckets:{}, overflow, total:targets.length, overdue:targets.filter(t=>t.overdue).length};
+  dates.forEach(d=>weekRebuildDay(d.date));
+  weekCfg._wday=(dates.find(d=>days[d.date].length)||dates[0]).date;
+  weekCfg._wlast='';
+  if(!targets.length && !(weekCfg.extras||[]).length){ weekCfg.wplan=null; weekCfg._wlast=`<div class="card empty"><div class="big">📭</div>這週沒有到期或指定的對象。<br>到「我的客戶／名單」設定分級或下次拜訪日、用上方「＋新增客戶」加入，或從農業儀表板按「🗓 排路線」加入待排清單。</div>`; }
+  renderRoute();
+  setTimeout(()=>{ const el=$('#week-result'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); },60);
+  if(weekCfg.wplan && navigator.onLine!==false){
+    const lls=[smartLatLng(cfg.startLoc),smartLatLng(cfg.endLoc),smartLatLng(cfg.lunchLoc)];
+    Object.values(days).forEach(arr=>arr.forEach(t=>lls.push(smartLatLng(t.address))));
+    osrmFillTable(lls.filter(Boolean)).then(ok=>{ if(ok && weekCfg.wplan){ weekCfg.wplan.dates.forEach(d=>weekRebuildDay(d.date)); weekCfg.wplan.osrm=true; const el=$('#week-result'); if(el && tab==='route') el.innerHTML=renderWeekResult(); } }).catch(()=>{});
+  }
+}
+function weekRebuildDay(date){
+  const p=weekCfg.wplan; if(!p) return; const items=p.days[date]||[];
+  const wd=new Date(date+'T00:00:00').getDay();
+  if(!items.length){ p.buckets[date]={date, wd, stops:[], home:''}; return; }
+  const sd=scheduleDayPlan(items.map(x=>Object.assign({},x)), p.cfg);
+  p.buckets[date]={date, wd, stops:sd.result, home:sd.home, lateFix:sd.lateFix};
+}
+function weekSelDay(d){ weekCfg._wday=d; const el=$('#week-result'); if(el) el.innerHTML=renderWeekResult(); }
+function weekMoveStop(from, i, to){
+  const p=weekCfg.wplan; if(!p) return; const arr=p.days[from]; const t=arr&&arr[i]; if(!t) return;
+  arr.splice(i,1);
+  if(to==='x'){ toast('已移出本週：'+t.name); }
+  else if(to==='o'){ p.overflow.push(t); toast('已移到「未排入」'); }
+  else { p.days[to].push(t); weekRebuildDay(to); toast(`${t.name} → ${to.slice(5)}`); }
+  weekRebuildDay(from);
+  const el=$('#week-result'); if(el) el.innerHTML=renderWeekResult();
+}
+function weekPullOverflow(i, to){
+  const p=weekCfg.wplan; if(!p) return; const t=p.overflow[i]; if(!t||!p.days[to]) return;
+  p.overflow.splice(i,1); p.days[to].push(t); weekRebuildDay(to);
+  const el=$('#week-result'); if(el) el.innerHTML=renderWeekResult();
+}
+function renderWeekResult(){
+  const p=weekCfg.wplan; if(!p) return weekCfg._wlast||'';
+  const today=todayStr(); const toMin=t=>{const[a,c]=(t||'').split(':').map(Number);return (a||0)*60+(c||0);};
+  const n=Object.values(p.days).reduce((s,a)=>s+a.filter(x=>x.kind!=='extra').length,0);
+  let h=`<div class="sec-title"><span class="bar"></span>一週拜訪路線 ${p.start.slice(5)}～${addDays(p.start,6).slice(5)}${p.osrm?' <span class="badge" style="background:#1b4d8f;color:#dceaff;float:right">✅ 線上路網校正</span>':''}</div>`;
+  // 週總覽
+  h+=`<div class="card" style="padding:6px 12px"><table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="color:var(--muted);text-align:left"><th style="padding:6px 4px">日</th><th>家數</th><th>主要鄉鎮</th><th>預估回家</th></tr>`;
+  p.dates.forEach(({date,wd})=>{ const b=p.buckets[date]; const st=b.stops.filter(s=>!s.lunch); const towns=[...new Set(st.map(s=>s.district).filter(Boolean))].slice(0,3).join('、');
+    const late=b.home&&p.cfg.endTime&&toMin(b.home)>toMin(p.cfg.endTime);
+    h+=`<tr onclick="weekSelDay('${date}')" style="cursor:pointer;border-top:1px solid var(--line);${date===weekCfg._wday?'background:#eef3fb;font-weight:700':''}"><td style="padding:7px 4px">週${WD_NAME[wd]} ${date.slice(5)}${date===today?' •今':''}</td><td>${st.length||'—'}</td><td>${esc(towns||'—')}</td><td style="${late?'color:var(--amber);font-weight:700':''}">${b.home||'—'}${late?' ⚠️':''}</td></tr>`; });
+  h+=`</table><div class="tagline" style="margin:6px 2px">共排入 ${n} 家（逾期 ${p.overdue}）${p.overflow.length?`・<b style="color:var(--amber)">未排入 ${p.overflow.length} 家</b>`:''}。點某一天看詳細路線、改日。</div></div>`;
+  // 日期晶片
+  h+=`<div class="wdays" style="margin:10px 0 4px">`+p.dates.map(({date,wd})=>{ const c=p.buckets[date].stops.filter(s=>!s.lunch).length; return `<button type="button" class="chip ${date===weekCfg._wday?'on':''}" onclick="weekSelDay('${date}')">週${WD_NAME[wd]} ${date.slice(5)}・${c}</button>`; }).join('')+`</div>`;
+  const d=weekCfg._wday, b=p.buckets[d];
+  if(b){
+    const cnt=b.stops.filter(s=>!s.lunch).length;
+    h+=`<div class="sec-title" style="margin-top:10px"><span class="bar"></span>${d.slice(5)}（週${WD_NAME[b.wd]}）　${cnt} 家</div>`;
+    h+= cnt ? dayStopsHTML(b, p.cfg, d===today, true) : `<div class="card empty" style="padding:16px">這天暫無安排，可從其他天或「未排入」移過來。</div>`;
+    const arr=p.days[d]||[];
+    if(arr.length){
+      const opts=p.dates.filter(x=>x.date!==d).map(x=>`<option value="${x.date}">移到 週${WD_NAME[x.wd]} ${x.date.slice(5)}</option>`).join('');
+      h+=`<div class="card" style="padding:6px 12px"><div style="font-size:12.5px;font-weight:700;color:#143a6e;margin:4px 0">↔️ 調整這天</div>`;
+      arr.forEach((t,i)=>{ h+=`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)"><div style="flex:1;min-width:0;font-size:13.5px">${esc(t.name)} <span style="color:var(--muted);font-size:11.5px">${esc(t.district||'')}</span></div><select style="width:auto;flex:none;font-size:12.5px;padding:4px" onchange="if(this.value)weekMoveStop('${d}',${i},this.value)"><option value="">改日／移除</option>${opts}<option value="o">移到未排入</option><option value="x">移出本週</option></select></div>`; });
+      h+=`</div>`;
+    }
+  }
+  if(p.overflow.length){
+    const opts=p.dates.map(x=>`<option value="${x.date}">排到 週${WD_NAME[x.wd]} ${x.date.slice(5)}</option>`).join('');
+    h+=`<div class="sec-title" style="margin-top:10px"><span class="bar"></span>未排入（${p.overflow.length}）</div><div class="card" style="padding:6px 12px">`;
+    p.overflow.forEach((t,i)=>{ h+=`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)"><div style="flex:1;min-width:0;font-size:13.5px">${esc(t.name)} <span style="color:var(--muted);font-size:11.5px">${esc(t.district||'')}</span></div><select style="width:auto;flex:none;font-size:12.5px;padding:4px" onchange="if(this.value)weekPullOverflow(${i},this.value)"><option value="">排入…</option>${opts}</select></div>`; });
+    h+=`<div class="tagline" style="margin:6px 2px">超過每日上限。可調高「每日最多家數」、多勾出訪日，或手動排入某天。</div></div>`;
+  }
+  h+=`<div class="btn-row" style="gap:8px;margin-top:12px"><button class="btn btn-pri" onclick="saveWeekAll()">💾 寫入整週存檔</button><button class="btn btn-out" onclick="planWeekly()">🔄 重新產生</button></div>`;
+  h+=`<div class="tagline" style="margin:8px 2px 0">排法：逾期/急迫的先排、同鄉鎮集中同一天、同縣市盡量排在一起，每天再依就近順序＋中午休息算出抵達時刻；從農業儀表板指定日期的會固定在那天。寫入存檔後，每天打開頁首就會顯示當日行程。</div>`;
+  return h;
+}
+function saveWeekAll(){
+  const p=weekCfg.wplan; if(!p){ toast('請先產生一週路線'); return; }
+  let plan=loadWeekPlan(); if(!plan || !Array.isArray(plan.buckets)) plan={buckets:[]};
+  const slim=s=> s.lunch ? {lunch:true,arrive:s.arrive,leave:s.leave,address:s.address||''}
+    : {kind:s.kind,id:s.id,name:s.name,channel:s.channel,grade:s.grade||'',address:s.address||'',phone:s.phone||'',district:s.district||'',reason:s.reason||'',status:s.status||'',arrive:s.arrive,leave:s.leave,_dur:s._dur||0,fixedMark:!!s.fixedMark,overdue:!!s.overdue};
+  const used=new Set(); let nd=0;
+  p.dates.forEach(({date})=>{ const b=p.buckets[date]; plan.buckets=plan.buckets.filter(x=>x.date!==date);
+    if(b.stops.some(s=>!s.lunch)){ plan.buckets.push({date, wd:b.wd, home:b.home, stops:b.stops.map(slim)}); nd++; }
+    (p.days[date]||[]).forEach(t=>{ if(t._pk) used.add(t._pk); }); });
+  if(!nd){ toast('這週沒有排入任何客戶'); return; }
+  plan.buckets.sort((a,b)=>a.date.localeCompare(b.date));
+  plan.cfg=p.cfg; plan.start=plan.buckets[0].date; plan.weekEnd=plan.buckets[plan.buckets.length-1].date; plan.savedAt=new Date().toISOString();
+  LS.set('crm_week_plan', plan);
+  // 已排進行程的待排項目移出清單,避免下週重複
+  if(used.size){ smartCfg.picks=smartCfg.picks.filter(x=>!used.has(x.key)); savePicks(); }
+  sfx('success'); toast(`已寫入 ${nd} 天行程（${p.start.slice(5)} 那週）`);
+  renderRoute();
+}
+// 指定清單有變動就存檔(包一層在會重畫的函式上)
+['renderRoute','renderProspects','renderCustResults'].forEach(fn=>{ const o=window[fn]; if(typeof o==='function') window[fn]=function(){ const r=o.apply(this,arguments); savePicks(); return r; }; });
+
 function initApp(){
   const valid=['map','prospects','route','customers','compete','report','settings'];
   const hash=(location.hash||'').replace('#','');

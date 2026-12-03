@@ -168,7 +168,7 @@ td.crm{background:#fbfdfc}
   <span class="s" id="subttl"></span>
   <span class="upd" id="upd"></span>
   <button id="btnUpd" onclick="openUpd()" title="更新全站農業資料(在你的 Mac 上執行)" style="margin-left:auto;font-size:12.5px;cursor:pointer;color:#0a7d3e;background:#e7f6ec;border:1px solid #bfe6cd;border-radius:999px;padding:4px 12px;white-space:nowrap;font-weight:600">🔄 更新資料</button>
-  <span id="ver" title="網站版本(每次更新遞增,方便識別線上版本)" style="margin-left:8px;font-size:12px;color:var(--mut);background:#eef2f4;border:1px solid var(--bd);border-radius:999px;padding:2px 9px;white-space:nowrap">v1.16 · 2026/12/03 18:47</span>
+  <span id="ver" title="網站版本(每次更新遞增,方便識別線上版本)" style="margin-left:8px;font-size:12px;color:var(--mut);background:#eef2f4;border:1px solid var(--bd);border-radius:999px;padding:2px 9px;white-space:nowrap">v1.17 · 2026/12/03 18:51</span>
 </header>
 <div id="updMask" onclick="if(event.target===this)closeUpd()" style="display:none;position:fixed;inset:0;background:rgba(15,23,32,.5);z-index:9999;align-items:center;justify-content:center;padding:16px">
   <div style="background:var(--card,#fff);color:var(--ink,#1a2630);max-width:520px;width:100%;border-radius:14px;box-shadow:0 18px 60px rgba(0,0,0,.3);padding:22px 22px 18px;font-size:14px;line-height:1.7">
@@ -278,6 +278,11 @@ td.crm{background:#fbfdfc}
     <input id="q" type="search" placeholder="🔍 搜尋…">
     <button class="btn" id="addUnionBtn" onclick="newUnion()" style="display:none">＋ 新增聯誼會</button>
     <button class="btn" id="addCustBtn" onclick="openAddCust()" style="background:#0a7d3e;color:#fff;border-color:#0a7d3e">➕ 新增客戶</button>
+    <span class="rtbar" style="display:inline-flex;align-items:center;gap:4px;background:#eef3fb;border:1px solid #c9d8ef;border-radius:8px;padding:3px 6px">
+      <select id="rtDay" title="加入排路線時指定的拜訪日(不指定=讓戰情室一週排程自動分配)" style="width:auto;border:0;background:transparent;font-size:13px;padding:3px"></select>
+      <button class="btn" onclick="routeAddFiltered()" title="把目前篩選結果加入戰情室的待排清單" style="background:#1b4d8f;color:#fff;border-color:#1b4d8f">🗓 篩選結果排路線</button>
+      <a class="btn sec" href="crm/index.html#route" target="_blank" title="開啟客戶戰情室的一週排程" id="rtGo">前往排路線 →</a>
+    </span>
     <button class="btn" onclick="openSaveChoice()">💾 存檔</button>
     <button class="btn sec" onclick="document.getElementById('imp').click()" title="可讀回 CSV / Excel / JSON">📂 讀回存檔</button>
     <button class="btn sec" onclick="openCfg()" id="cfgbtn">⚙️ 雲端設定</button>
@@ -1022,6 +1027,8 @@ function renderTable(){
   if(sortI>=0){const f=COLS[sortI][1];x.sort((a,b)=>{const p=f(a),r=f(b);return (typeof p==="number"?p-r:String(p).localeCompare(String(r),'zh'))*sortD})}
   const pages=Math.max(1,Math.ceil(x.length/PAGE));if(page>=pages)page=pages-1;
   const th=document.getElementById('th');th.innerHTML="";
+  {const h0=document.createElement('th');h0.textContent="排";h0.title="加入戰情室排路線";h0.style.width="34px";th.appendChild(h0);}
+  const RTS=new Set(rtLoad().map(z=>z.key));
   COLS.forEach(([lab,,typ],i)=>{const h=document.createElement('th');h.className=typ==="crm"?"crm":"";
     const isNum=(typ==="num"||typ==="scale");
     h.textContent=lab+(isNum?" ⇅":"")+(sortI===i?(sortD>0?" ▲":" ▼"):"");
@@ -1029,6 +1036,10 @@ function renderTable(){
     h.onclick=()=>{if(sortI===i)sortD=-sortD;else{sortI=i;sortD=isNum?-1:1}renderTable()};th.appendChild(h);});
   const tb=document.getElementById('tb');tb.innerHTML="";
   x.slice(page*PAGE,page*PAGE+PAGE).forEach(r=>{const tr=document.createElement('tr');tr.className="dr";
+    {const td0=document.createElement('td');const on=RTS.has(rtKey(r));
+      td0.innerHTML=on?`<span title="已在待排清單" style="color:#1b7a3a">✅</span>`:`<button class="rtb" title="加入排路線" style="border:1px solid #c9d8ef;background:#eef3fb;border-radius:6px;cursor:pointer;padding:1px 5px">🗓</button>`;
+      if(!on)td0.querySelector('button').onclick=e=>{e.stopPropagation();routeAddOne(r);};
+      tr.appendChild(td0);}
     COLS.forEach(([lab,f,typ])=>{const td=document.createElement('td');const v=f(r);
       if(typ==="crm")td.className="crm";
       if(lab==="聯絡狀況"){const c=cget(r);const s=c.status||"未聯絡";let ex2="";
@@ -1046,6 +1057,35 @@ function renderTable(){
   document.getElementById('pg').innerHTML=`<button ${page<=0?'disabled':''} onclick="page--;renderTable()">◀ 上一頁</button><span>第 ${page+1} / ${pages} 頁</span><button ${page>=pages-1?'disabled':''} onclick="page++;renderTable()">下一頁 ▶</button>`;
 }
 
+/* ── 排路線:寫入客戶戰情室待排清單(同網域 localStorage,戰情室「一週排程」讀取)── */
+const RTKEY="crm_route_inbox";
+function rtLoad(){try{const v=JSON.parse(localStorage.getItem(RTKEY));return Array.isArray(v)?v:[]}catch(e){return []}}
+function rtSave(a){try{localStorage.setItem(RTKEY,JSON.stringify(a));return true}catch(e){alert("瀏覽器不允許儲存(可能是無痕模式),無法加入排路線。");return false}}
+function rtKey(r){return "a"+r.ds+"_"+r.id}
+function rtDayVal(){const s=document.getElementById('rtDay');return s?s.value:""}
+function rtItem(r){const c=cget(r);
+  const full=r.addr&&r.addr.length>=6&&/[縣市]/.test(r.addr)&&/[路街巷號段村里鄰]/.test(r.addr);
+  const addr=full?r.addr:((r.county||"")+(r.town||""))||r.addr||"";
+  return {key:rtKey(r),kind:"agr",id:String(r.id),name:r.name,channel:(DS[r.ds]&&DS[r.ds].short)||r.ds,grade:"",
+    address:addr,phone:String(c.phone||r.phone||"").split(/[、,\/]/)[0],district:r.town||"",status:"cold",
+    dwell:40,fixed:"",day:rtDayVal(),src:"農業儀表板",area:r.area||0,addedAt:new Date().toISOString()};}
+function rtAdd(list){const a=rtLoad(),have=new Set(a.map(x=>x.key));let n=0,skip=0;
+  list.forEach(r=>{if(!r.county&&!r.addr){skip++;return}const k=rtKey(r);if(have.has(k))return;a.push(rtItem(r));have.add(k);n++;});
+  return rtSave(a)?[n,skip,a.length]:[0,skip,a.length];}
+function rtMsg(t){let el=document.getElementById('rtToast');if(!el){el=document.createElement('div');el.id='rtToast';
+  el.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#143a6e;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,.2)";document.body.appendChild(el);}
+  el.innerHTML=t;el.style.display="block";clearTimeout(el._t);el._t=setTimeout(()=>el.style.display="none",3200);}
+function routeAddOne(r){if(!r)return;const[n,skip,t]=rtAdd([r]);
+  rtMsg(skip?"這筆沒有縣市/地址,無法排路線":(n?`🗓 已加入排路線${rtDayVal()?"("+rtDayVal().slice(5)+")":""}・待排 ${t} 筆 <a href="crm/index.html#route" target="_blank" style="color:#ffd54f">前往排程 →</a>`:"已在待排清單中"));renderTable();}
+function routeAddFiltered(){const x=rows();if(!x.length){rtMsg("目前沒有篩選結果");return}
+  const LIM=60;if(x.length>LIM&&!confirm(`篩選結果共 ${x.length} 筆,一週跑不完。\n要加入前 ${LIM} 筆嗎?(建議先用縣市/鄉鎮/面積篩選縮小)`))return;
+  const[n,skip,t]=rtAdd(x.slice(0,LIM));rtMsg(`🗓 已加入 ${n} 筆${skip?`(${skip} 筆無地址略過)`:""}・待排共 ${t} 筆 <a href="crm/index.html#route" target="_blank" style="color:#ffd54f">前往排程 →</a>`);renderTable();}
+(function rtInitDays(){const s=document.getElementById('rtDay');if(!s)return;const W="日一二三四五六",d=new Date();d.setHours(12);
+  const end=new Date(d);end.setDate(d.getDate()+((7-d.getDay())%7)+7);let o=`<option value="">📅 不指定日期</option>`;
+  for(const x=new Date(d);x<=end;x.setDate(x.getDate()+1)){const v=x.toISOString().slice(0,10);o+=`<option value="${v}">週${W[x.getDay()]} ${v.slice(5)}</option>`;}
+  s.innerHTML=o;})();
+window.addEventListener('storage',e=>{if(e.key===RTKEY)try{renderTable()}catch(_){}});
+
 /* ── 明細抽屜 + CRM ── */
 let cr=null;
 function openDw(r){if(r.ds==="union"){openUnion(r);return;}if(r._origInds)r=Object.assign({},r,{inds:r._origInds});cr=r;const cfg=(cur==="all"&&DS[r.ds])?DS[r.ds]:DS[cur],c=cget(r);
@@ -1062,6 +1102,7 @@ function openDw(r){if(r.ds==="union"){openUnion(r);return;}if(r._origInds)r=Obje
   if(!r._cust)h+=`<a class="btn sec" target="_blank" href="${cfg.link(r)}">🔗 官網原始頁</a>`;
   if(r._cust)h+=`<button class="btn sec" onclick="delCust(cr)" style="color:#c0392b;border-color:#e3b4ad">🗑 刪除這筆自建</button>`;
   if((cget(r).phone||r.phone))h+=`<a class="btn sec" href="tel:${esc((cget(r).phone||r.phone).split(/[、,\/]/)[0])}">📞 撥打</a>`;
+  h+=rtLoad().some(z=>z.key===rtKey(r))?`<a class="btn sec" href="crm/index.html#route" target="_blank" style="color:#1b7a3a">✅ 已在排路線 →</a>`:`<button class="btn" style="background:#1b4d8f;color:#fff;border-color:#1b4d8f" onclick="routeAddOne(cr);openDw(cr)">🗓 加入排路線</button>`;
   h+=`</div>`;
   h+=`<div class="box"><h3>📇 CRM 追蹤 <span class="ok" id="ok">已儲存 ✓</span></h3>
     <label>${cfg.crmName}</label><input id="e_leader" value="${esc(c.leader||'')}" placeholder="官方無此資料,由你填寫">
