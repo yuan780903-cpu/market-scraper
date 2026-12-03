@@ -4149,6 +4149,73 @@ function copyReportTable(){
   reportTableData(a).forEach(tb=>{ t+=`\n【${tb.title}】\n${tb.headers.join('\t')}\n`; tb.rows.forEach(r=>{ t+=r.map(c=>String(c)).join('\t')+'\n'; }); });
   copyText(t, '數據表已複製，可貼進 Excel / LINE / Email');
 }
+// ---------- 白話週報(115.12.04):把拜訪紀錄、行程庶務、下週規劃寫成像人寫的段落,全在本機規則產生 ----------
+const PR_POS=/有興趣|有意願|意願高|要訂|下單|訂貨|成交|簽約|同意|願意|可以試|想試|考慮|評估|滿意|回購|加量/;
+const PR_NEG=/太貴|貴|價格|比價|殺價|競品|泰霖|其他牌|別家|補助|沒錢|庫存|雨|天氣|颱風|休耕|不需要|沒興趣|拒絕|再說/;
+const PR_ACT=/試用包|試用|報價|送樣|樣品|再訪|回訪|回覆|說明會|示範|DM|資料|聯絡|電話/;
+function prJoin(a,n){ a=[...new Set(a.filter(Boolean))]; if(!a.length) return ''; const x=a.slice(0,n||4); return x.join('、')+(a.length>x.length?` 等 ${a.length} 個`:''); }
+function prShort(t,n){ t=String(t||'').replace(/\s+/g,' ').trim(); return t.length>(n||28)?t.slice(0,n||28)+'…':t; }
+function plainReportText(style){
+  const a=weekAnalysis(); const plan=loadWeekPlan(); const fri=a.fri, mon=a.mon;
+  const bk=((plan&&plan.buckets)||[]).filter(b=>b.date>=mon&&b.date<=addDays(mon,6));
+  const tasks=[]; bk.forEach(b=>(b.tasks||[]).forEach(t=>tasks.push({date:b.date,...t})));
+  const nb=((plan&&plan.buckets)||[]).filter(b=>b.date>addDays(mon,6)&&b.date<=addDays(mon,13));
+  const towns=prJoin(a.visits.map(v=>(v.m.region||'').replace(/^.{2,3}[縣市]/,'')||v.m.county),5);
+  const custN=new Set(a.custVisits.map(v=>v.id)).size, prospN=new Set(a.prospVisits.map(v=>v.id)).size;
+  const pos=a.visits.filter(v=>PR_POS.test(v.content)), neg=a.visits.filter(v=>PR_NEG.test(v.content)), act=a.visits.filter(v=>PR_ACT.test(v.content));
+  const tonsV=a.visits.filter(v=>+v.tons>0);
+  const L=[]; const head=`${mon.slice(5).replace('-','/')}～${fri.slice(5).replace('-','/')}`;
+  if(style==='line'){
+    L.push(`【本週回報 ${head}】`);
+    if(a.visits.length) L.push(`這週跑了 ${a.names.size} 家（客戶 ${custN}、開發 ${prospN}），主要在${towns||'轄區'}。`); else L.push('這週沒有外出拜訪紀錄。');
+    if(tonsV.length) L.push(`談到量的：${tonsV.map(v=>`${v.name} ${Math.round(v.tons*10)/10} 噸`).slice(0,5).join('、')}。`);
+    if(pos.length) L.push(`有意願：${prJoin(pos.map(v=>v.name),5)}。`);
+    if(neg.length) L.push(`要處理：${neg.slice(0,3).map(v=>`${v.name}（${prShort(v.content,18)}）`).join('；')}。`);
+    if(tasks.length) L.push(`內勤：${prJoin(tasks.map(t=>t.label),4)}。`);
+    const nx=nb.reduce((s,b)=>s+(b.stops||[]).filter(x=>!x.lunch).length,0);
+    if(nx) L.push(`下週已排 ${nb.length} 天、${nx} 家。`); else if(a.nextWk.length) L.push(`下週要回訪 ${a.nextWk.length} 家：${prJoin(a.nextWk.map(x=>x.name),4)}。`);
+    return L.join('\n');
+  }
+  L.push(`【業務週報】${head}　莊政遠（碩成肥料・南區）`); L.push('');
+  // 一、這週做了什麼
+  L.push('一、本週重點');
+  if(a.visits.length){
+    let p1=`這週共外出拜訪 ${a.visits.length} 次、接觸 ${a.names.size} 家，其中既有客戶 ${custN} 家、新開發 ${prospN} 家，主要跑${towns||'轄區各地'}一帶`;
+    const dz=sortedKeys(a.byCounty); if(dz.length>1) p1+=`（${dz.map(k=>`${k} ${a.byCounty[k]} 次`).join('、')}）`;
+    L.push(p1+'。');
+    if(a.newCust.length) L.push(`本週有 ${a.newCust.length} 家從目標名單轉成正式客戶：${a.newCust.join('、')}。`);
+    if(tonsV.length) L.push(`談到具體數量的有 ${tonsV.length} 家，合計約 ${Math.round(a.totalTons*10)/10} 噸：${tonsV.slice(0,6).map(v=>`${v.name} ${Math.round(v.tons*10)/10} 噸`).join('、')}。`);
+  } else L.push('這週沒有外出拜訪紀錄。');
+  if(tasks.length){ const byT={}; tasks.forEach(t=>{ (byT[t.label]=byT[t.label]||[]).push(t.date); });
+    L.push(`內勤方面：${Object.entries(byT).map(([k,ds])=>`${k}（${ds.map(d=>'週'+WD_NAME[new Date(d+'T00:00:00').getDay()]).join('、')}）`).join('；')}。`); }
+  // 二、客戶反應
+  if(a.visits.length){
+    L.push(''); L.push('二、客戶反應與市場狀況');
+    if(pos.length) L.push(`有意願、值得持續跟進的有 ${pos.length} 家：${pos.slice(0,5).map(v=>`${v.name}（${prShort(v.content)}）`).join('；')}。`);
+    if(neg.length) L.push(`遇到的問題主要是：${neg.slice(0,5).map(v=>`${v.name}提到「${prShort(v.content,24)}」`).join('；')}。`);
+    if(!pos.length&&!neg.length){ const ex=a.visits.filter(v=>v.content).slice(0,4); if(ex.length) L.push(`拜訪情形：${ex.map(v=>`${v.name}──${prShort(v.content)}`).join('；')}。`); else L.push('本週拜訪以建立關係、介紹產品為主，客戶尚未有明確反應。'); }
+    const ch=sortedKeys(a.byChan); if(ch.length) L.push(`拜訪對象以${ch.slice(0,3).map(k=>`${k}（${a.byChan[k]}）`).join('、')}為主。`);
+  }
+  // 三、待辦
+  const sec=a.visits.length?'三':'二';
+  const todo=[...act.map(v=>`${v.name}：${prShort(v.content,26)}`), ...a.follows.slice(0,8).map(f=>`${f.name}：${f.text}${f.due?`（${f.due.slice(5)} 前）`:''}`)];
+  if(todo.length){ L.push(''); L.push(`${sec}、待跟進事項`); [...new Set(todo)].slice(0,8).forEach((t,i)=>L.push(`${i+1}. ${t}`)); }
+  // 四、下週規劃
+  L.push(''); L.push(`${todo.length?(sec==='三'?'四':'三'):sec}、下週規劃`);
+  if(nb.length){ nb.forEach(b=>{ const st=(b.stops||[]).filter(x=>!x.lunch); const tw=prJoin(st.map(x=>x.district),3); const tk=(b.tasks||[]).map(t=>`${WTASK_SLOT[t.slot]||''}${t.label}`);
+      L.push(`週${WD_NAME[b.wd]}（${b.date.slice(5).replace('-','/')}）：${[...tk.filter(x=>/出門前|上午|整天/.test(x)), st.length?`拜訪 ${st.length} 家${tw?`（${tw}）`:''}`:'', ...tk.filter(x=>/下午|回來後/.test(x))].filter(Boolean).join('，')||'未安排'}`); }); }
+  else if(a.nextWk.length) L.push(`依拜訪週期，下週應回訪 ${a.nextWk.length} 家：${prJoin(a.nextWk.map(x=>x.name+(x.grade?`(${x.grade})`:'')),8)}。`);
+  else L.push('下週持續開發目標名單，並回訪本週有意願的客戶。');
+  return L.join('\n');
+}
+function showPlainReport(style){
+  const el=$('#plain-rep'); if(!el) return; const t=plainReportText(style);
+  el.innerHTML=`<div class="card" style="padding:12px 14px;border-color:#c9d8ef"><div class="wdays" style="margin:0 0 8px"><button type="button" class="chip ${style==='boss'?'on':''}" onclick="showPlainReport('boss')">📄 給主管（完整版）</button><button type="button" class="chip ${style==='line'?'on':''}" onclick="showPlainReport('line')">💬 LINE 簡短版</button></div>
+    <textarea id="plain-txt" style="width:100%;min-height:${style==='line'?180:340}px;font-size:14.5px;line-height:1.75;border:1px solid var(--line);border-radius:10px;padding:10px;font-family:inherit">${esc(t)}</textarea>
+    <div class="btn-row" style="margin-top:8px"><button class="btn btn-pri" onclick="copyText($('#plain-txt').value,'白話週報已複製，可直接貼 LINE／Email')">📋 複製</button></div>
+    <div class="tagline" style="margin-top:6px">依本週拜訪紀錄（洽談內容、噸數）、排路線的庶務安排、下週已存行程自動寫成。可直接在框內修改再複製。拜訪時「洽談內容」寫越具體，報告越完整。</div></div>`;
+  el.scrollIntoView({behavior:'smooth',block:'start'});
+}
 // ---------- 每期封存（累積成週報 PPTX 素材） ----------
 function weekArchive(){ return LS.get('crm_week_archive',[]); }
 function archiveWeek(){
@@ -4191,6 +4258,7 @@ function renderReport(){
       <button class="seg-b ${isThis?'on':''}" onclick="resetReportWeek()">本週</button>
       <button class="seg-b" onclick="shiftReportWeek(1)">下一週 →</button></div>`;
   h+=`<div class="count">${a.mon} ～ ${a.fri}　·　拜訪 ${a.visits.length} 次　·　接觸 ${a.names.size} 家　·　噸數 ${Math.round((a.totalTons||0)*10)/10}${archived?'　·　<span style="color:#4d5d2a;font-weight:700">✓ 已封存</span>':''}</div>`;
+  h+=`<div class="btn-row" style="margin-top:0"><button class="btn btn-pri" style="background:#0f3b73;border-color:#0f3b73" onclick="showPlainReport('boss')">🗣 一鍵生成白話週報</button></div><div id="plain-rep"></div>`;
   if(!a.visits.length){
     h+=`<div class="card"><div class="empty"><div class="big">📝</div>本週尚無拜訪紀錄。<br>到「拜訪路線」排行程，當日跑完按「完成今日拜訪」，<br>或在客戶/名單按「記錄拜訪」（可填噸數），這裡就會自動彙整。</div></div>`;
     h+=archiveListHTML(arr); viewHTML(h); return;
