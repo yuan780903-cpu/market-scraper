@@ -294,7 +294,12 @@
   .dd-opt input{width:18px;height:18px;flex:none;accent-color:var(--green)}
   .dd-opt.sel{background:var(--blue-l);font-weight:600}
   .dd-empty{padding:11px 13px;font-size:12.5px;color:var(--muted)}
+  /* 嵌入農業客戶儀表板時(?embed=1):隱藏自己的頁首與底部導覽,由儀表板上方分頁切換 */
+  html.crm-embed .topbar,html.crm-embed .nav{display:none!important}
+  html.crm-embed main{padding-top:10px;padding-bottom:30px}
+  html.crm-embed .fab{bottom:18px}
 </style>
+<script>if(/[?&]embed=1/.test(location.search)||window.top!==window.self)document.documentElement.classList.add('crm-embed');</script>
 </head>
 <body>
 <div class="topbar">
@@ -330,6 +335,9 @@
 
 <script src="prospects.js?v=20260705"></script>
 <script src="map-data.js?v=20260705"></script>
-<script src="app.js?v=20261203"></script>
+<script src="app.js?v=20261204"></script>
+<script>/* 嵌入儀表板時:分頁切換同步給上層 */
+if(document.documentElement.classList.contains('crm-embed')){const _go=go;go=function(t){_go(t);try{parent.crmTabChanged&&parent.crmTabChanged(t)}catch(e){}};try{parent.crmTabChanged&&parent.crmTabChanged(tab)}catch(e){}}
+</script>
 </body>
 </html>

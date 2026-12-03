@@ -461,7 +461,8 @@
 </style>
 </head>
 <body>
-<header><button onclick="location.href='index.html'" style="position:absolute;left:16px;top:16px;background:#fff;border:1.5px solid #cfe3d2;color:#1f4c2d;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;z-index:50;">‹ 返回戰情室</button>
+<script>if(window.top!==window.self)document.write('<style>#backCrm{display:none!important}</style>');/* crm-embed:嵌入儀表板時不顯示返回鈕 */</script>
+<header><button id="backCrm" onclick="location.href='index.html'" style="position:absolute;left:16px;top:16px;background:#fff;border:1.5px solid #cfe3d2;color:#1f4c2d;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;z-index:50;">‹ 返回戰情室</button>
   <div class="head-title">
     <h1><span class="h-mark">🌱</span>肥料替代量換算系統</h1>
     <p>客戶原有肥料 → 我方產品 等養分替代用量、成本差異與施肥建議報告　|　資料儲存於本機瀏覽器,不上傳雲端</p>
