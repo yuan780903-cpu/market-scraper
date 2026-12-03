@@ -2439,7 +2439,9 @@ function download(name, content, type){
   const blob=new Blob([content],{type}); const url=URL.createObjectURL(blob);
   const a=document.createElement('a'); a.href=url; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-function backupBundle(){ return {ver:2, exported:new Date().toISOString(), customers, overlay, competitors, soldier, prospects:customProspects, extraRecords:_extraRec}; }
+function backupBundle(){ return {ver:2, exported:new Date().toISOString(), customers, overlay, competitors, soldier, prospects:customProspects, extraRecords:_extraRec, faCrm:LS.get('crm_fa',{}), routeInbox:smartCfg.picks||[], weekTasks:weekCfg.wtasks||{}}; }
+// 備份新欄位還原(農會客戶卡/待排清單/庶務)
+function restoreExtras(d,merge){ try{ if(d.faCrm&&typeof d.faCrm==='object') LS.set('crm_fa', merge?Object.assign(LS.get('crm_fa',{}),d.faCrm):d.faCrm); if(Array.isArray(d.routeInbox)){ const ks=new Set((smartCfg.picks||[]).map(x=>x.key)); smartCfg.picks=merge?(smartCfg.picks||[]).concat(d.routeInbox.filter(x=>!ks.has(x.key))):d.routeInbox; savePicks(); } if(d.weekTasks&&typeof d.weekTasks==='object'){ weekCfg.wtasks=merge?Object.assign(weekCfg.wtasks||{},d.weekTasks):d.weekTasks; weekSaveTasks(); } }catch(e){ console.log('restoreExtras',e); } }
 function exportJSON(){
   download(`客戶管理備份_${todayStr()}.json`, JSON.stringify(backupBundle()), 'application/json');
   toast('已匯出備份');
@@ -2475,6 +2477,7 @@ function importJSON(input){
   r.onload=()=>{ try{ const d=JSON.parse(r.result);
     if(Array.isArray(d.customers)){ const ids=new Set(customers.map(c=>c.id)); d.customers.forEach(c=>{ if(ids.has(c.id))c.id='C'+Date.now()+Math.random().toString(36).slice(2,5); customers.push(c); }); }
     if(d.overlay) Object.assign(overlay, d.overlay);
+    restoreExtras(d,true);
     if(Array.isArray(d.competitors)){ const cids=new Set(competitors.map(c=>c.id)); d.competitors.forEach(c=>{ if(!cids.has(c.id)) competitors.push(c); }); saveComp(); }
     if(d.soldier && typeof d.soldier==='object'){ Object.assign(soldier, d.soldier); saveSoldier(); }
     if(Array.isArray(d.prospects)){ const pids=new Set(customProspects.map(p=>p.id)); d.prospects.forEach(p=>{ if(p&&p.id&&!pids.has(p.id)){ customProspects.push(p); if(!SEED.some(s=>s.id===p.id)) SEED.push(p); } }); saveProspects(); }
@@ -2779,6 +2782,7 @@ async function gdriveRestore(){
     const d=await dr.json();
     if(Array.isArray(d.customers)){ customers=d.customers; saveCust(); }
     if(d.overlay&&typeof d.overlay==='object'){ overlay=d.overlay; saveOverlay(); }
+    restoreExtras(d,false);
     if(Array.isArray(d.competitors)){ competitors=d.competitors; saveComp(); }
     if(d.soldier&&typeof d.soldier==='object'){ Object.assign(soldier,d.soldier); saveSoldier(); }
     if(Array.isArray(d.prospects)){ customProspects=d.prospects; customProspects.forEach(p=>{ if(p&&p.id&&!SEED.some(s=>s.id===p.id)) SEED.push(p); }); saveProspects(); }
@@ -4540,6 +4544,8 @@ function saveWeekAll(){
 ['renderRoute','renderProspects','renderCustResults'].forEach(fn=>{ const o=window[fn]; if(typeof o==='function') window[fn]=function(){ const r=o.apply(this,arguments); savePicks(); return r; }; });
 
 weekCfg.wtasks=LS.get('crm_week_tasks',{})||{};
+// 其他分頁(儀表板)改了拜訪紀錄時同步,避免舊資料覆蓋
+window.addEventListener('storage',e=>{ if(e.key==='crm_overlay'){ try{ overlay=JSON.parse(e.newValue)||{}; }catch(_){} } if(e.key==='crm_customers'){ try{ customers=JSON.parse(e.newValue)||[]; }catch(_){} } });
 function initApp(){
   const valid=['map','prospects','route','customers','compete','report','settings'];
   const hash=(location.hash||'').replace('#','');
