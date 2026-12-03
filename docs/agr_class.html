@@ -176,7 +176,7 @@ td.crm{background:#fbfdfc}
   <span class="s" id="subttl"></span>
   <span class="upd" id="upd"></span>
   <button id="btnUpd" onclick="openUpd()" title="更新全站農業資料(在你的 Mac 上執行)" style="margin-left:auto;font-size:12.5px;cursor:pointer;color:#0a7d3e;background:#e7f6ec;border:1px solid #bfe6cd;border-radius:999px;padding:4px 12px;white-space:nowrap;font-weight:600">🔄 更新資料</button>
-  <span id="ver" title="網站版本(每次更新遞增,方便識別線上版本)" style="margin-left:8px;font-size:12px;color:var(--mut);background:#eef2f4;border:1px solid var(--bd);border-radius:999px;padding:2px 9px;white-space:nowrap">v1.18 · 2026/12/03 19:11</span>
+  <span id="ver" title="網站版本(每次更新遞增,方便識別線上版本)" style="margin-left:8px;font-size:12px;color:var(--mut);background:#eef2f4;border:1px solid var(--bd);border-radius:999px;padding:2px 9px;white-space:nowrap">v1.19 · 2026/12/04 06:34</span>
 </header>
 <div id="updMask" onclick="if(event.target===this)closeUpd()" style="display:none;position:fixed;inset:0;background:rgba(15,23,32,.5);z-index:9999;align-items:center;justify-content:center;padding:16px">
   <div style="background:var(--card,#fff);color:var(--ink,#1a2630);max-width:520px;width:100%;border-radius:14px;box-shadow:0 18px 60px rgba(0,0,0,.3);padding:22px 22px 18px;font-size:14px;line-height:1.7">
@@ -1105,6 +1105,21 @@ function routeAddFiltered(){const x=rows();if(!x.length){rtMsg("目前沒有篩�
   for(const x=new Date(d);x<=end;x.setDate(x.getDate()+1)){const v=x.toISOString().slice(0,10);o+=`<option value="${v}">週${W[x.getDay()]} ${v.slice(5)}</option>`;}
   s.innerHTML=o;})();
 window.addEventListener('storage',e=>{if(e.key===RTKEY)try{renderTable()}catch(_){}});
+
+/* ── 名單橋接:戰情室(內嵌)讀取儀表板全部名單,id 與排路線一致("a"+類別+"_"+id) ── */
+window.agrForCrm=function(){const out=[],SKIP={crmlist:1,all:1,mine:1,union:1};
+  for(const k in ALL){if(SKIP[k]||!Array.isArray(ALL[k]))continue;const sh=(DS[k]&&DS[k].short)||k;
+    for(const r of ALL[k]){if(!r||!(r.county||r.addr))continue;
+      const full=r.addr&&r.addr.length>=6&&/[縣市]/.test(r.addr)&&/[路街巷號段村里鄰]/.test(r.addr);
+      const crop=(r.ex&&(r.ex.crop||r.ex.cropRaw))||(Array.isArray(r.inds)?r.inds.join("、"):"");
+      const nt=[crop?"作物:"+crop:"",r.area?"面積 "+r.area+(r.unit||"公頃"):"",r.fert?"推估年用肥 "+(+r.fert).toFixed(1)+" 噸":""].filter(Boolean).join("・");
+      out.push({id:"a"+(r.ds||k)+"_"+r.id,category:sh,region:r.county||"",name:r.name||"",
+        address:full?r.addr:((r.county||"")+(r.town||""))||r.addr||"",contact:(r.ex&&(r.ex.contact||r.ex.rep))||"",
+        phone:String(r.phone||"").split(/[、,\/]/)[0],notes:nt,area:r.area||"",crop:crop,src:"agr"});}}
+  return out;};
+(function(){const el=document.querySelector('#modBar button[data-m="list"]');if(!el)return;let n=0;
+  for(const k in ALL)if(!({all:1,mine:1,union:1})[k]&&Array.isArray(ALL[k]))n+=ALL[k].length;
+  el.innerHTML='📋 名單查詢 <span style="font-size:11px;opacity:.8">'+(n>=10000?(n/10000).toFixed(1)+'萬':n)+' 筆</span>';})();
 
 /* ── 合併客戶戰情室:上方功能分頁(戰情室以同網域內嵌,資料共用) ── */
 let MOD="list";

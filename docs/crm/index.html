@@ -335,7 +335,10 @@
 
 <script src="prospects.js?v=20260705"></script>
 <script src="map-data.js?v=20260705"></script>
-<script src="app.js?v=20261204"></script>
+<script>/* 內嵌於農業客戶儀表板時:併入儀表板全部名單(十幾萬筆),目標名單/地圖/排路線都能用 */
+try{if(document.documentElement.classList.contains('crm-embed')&&parent!==window&&typeof parent.agrForCrm==='function'){const _x=parent.agrForCrm();window.SEED_DATA=(window.SEED_DATA||[]).concat(_x);window.AGR_N=_x.length;}}catch(e){console.log('名單橋接略過',e);}
+</script>
+<script src="app.js?v=20261205"></script>
 <script>/* 嵌入儀表板時:分頁切換同步給上層 */
 if(document.documentElement.classList.contains('crm-embed')){const _go=go;go=function(t){_go(t);try{parent.crmTabChanged&&parent.crmTabChanged(t)}catch(e){}};try{parent.crmTabChanged&&parent.crmTabChanged(tab)}catch(e){}}
 </script>
