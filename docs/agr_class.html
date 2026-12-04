@@ -50,6 +50,37 @@ header .upd{margin-left:auto;font-size:11.5px;color:var(--mut);background:#f6f8f
 .fa-sec input,.fa-sec select,.fa-sec textarea{font-size:13.5px;padding:6px 8px;width:100%;box-sizing:border-box}
 .fa-mo{display:inline-flex;align-items:center;justify-content:center;width:34px;height:28px;border:1px solid #c9d8ef;border-radius:7px;margin:2px;cursor:pointer;font-size:12.5px;user-select:none}
 .fa-mo.on{background:#1b4d8f;color:#fff;border-color:#1b4d8f}
+/*FA_MOBILE*/
+.ov.ov{z-index:55}.dw.dw{z-index:56}.fa-sec .btn{white-space:nowrap}
+#faRules td:first-child,#faRules th:first-child{position:sticky;left:0;background:#fff;z-index:1}#faRules th:first-child{background:#f6f8f9;z-index:2}
+@media(max-width:700px){
+#faPane{padding:8px 10px 30px}
+.fa-kpi{grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:8px}.fa-kpi div{grid-column:span 2}.fa-kpi div:nth-child(-n+2){grid-column:span 3}
+.fa-kpi div{padding:7px 8px;border-radius:10px}.fa-kpi b{font-size:16px}.fa-kpi span{font-size:10.5px;line-height:1.25;display:block}
+.fa-bar{gap:6px;margin-bottom:8px}
+.fa-bar select{flex:1 1 40%}.fa-bar #faQ{flex:1 1 100%;font-size:16px}
+.fa-legend{font-size:11px!important;line-height:1.5}
+.fa-bar .btn{flex:1 1 auto;padding:7px 8px;font-size:13px;text-align:center}
+.fa-long{display:none}
+#faMap{height:46vh;min-height:280px}
+.fa-list{max-height:72vh}
+#faList tr:not(.r){display:flex;gap:4px;position:sticky;top:0;background:#f6f8f9;z-index:2;padding:4px 6px}
+#faList tr:not(.r) th{position:static;padding:5px 8px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:12px}
+#faList tr:not(.r) th:nth-child(n+4){display:none}
+#faList tr.r{display:grid;grid-template-columns:1fr auto auto auto;column-gap:10px;row-gap:2px;padding:9px 10px;border-top:1px solid var(--line);align-items:baseline}
+#faList tr.r td{border:0;padding:0}
+#faList tr.r td:nth-child(1){grid-column:1/4;grid-row:1;font-weight:700;font-size:14.5px}
+#faList tr.r td:nth-child(3){grid-column:4;grid-row:1;font-weight:700;color:#0f3b73;white-space:nowrap}
+#faList tr.r td:nth-child(3)::after{content:" 噸";font-size:11px;font-weight:400;color:var(--mut)}
+#faList tr.r td:nth-child(2){grid-column:1;grid-row:2;font-size:12px;color:var(--mut)}
+#faList tr.r td:nth-child(4),#faList tr.r td:nth-child(5),#faList tr.r td:nth-child(6){grid-row:2;font-size:11.5px;color:#556;white-space:nowrap}
+#faList tr.r td:nth-child(4){grid-column:2}#faList tr.r td:nth-child(5){grid-column:3}#faList tr.r td:nth-child(6){grid-column:4;text-align:right}
+#faList tr.r td:nth-child(5)::before{content:"費 ";color:#99a}#faList tr.r td:nth-child(6)::before{content:"收款 ";color:#99a}
+#faList tr.r td:nth-child(7){display:none}
+#fa_sup td,#fa_big td{padding:4px 2px}#fa_sup th,#fa_big th{font-size:11.5px;padding:4px 2px}
+.fa-mo{width:calc(16.66% - 4px);margin:2px 1px}
+#faRules td:nth-child(2),#faRules td:nth-child(3){white-space:nowrap}
+}
 .listViewBar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px}
 #crmPane .listViewBar{margin:8px 12px 0;display:none}
 #crmPane.pv .listViewBar{display:flex}
@@ -200,7 +231,7 @@ td.crm{background:#fbfdfc}
   <span class="s" id="subttl"></span>
   <span class="upd" id="upd"></span>
   <button id="btnUpd" onclick="openUpd()" title="更新全站農業資料(在你的 Mac 上執行)" style="margin-left:auto;font-size:12.5px;cursor:pointer;color:#0a7d3e;background:#e7f6ec;border:1px solid #bfe6cd;border-radius:999px;padding:4px 12px;white-space:nowrap;font-weight:600">🔄 更新資料</button>
-  <span id="ver" title="網站版本(每次更新遞增,方便識別線上版本)" style="margin-left:8px;font-size:12px;color:var(--mut);background:#eef2f4;border:1px solid var(--bd);border-radius:999px;padding:2px 9px;white-space:nowrap">v1.22 · 2026/12/04 06:59</span>
+  <span id="ver" title="網站版本(每次更新遞增,方便識別線上版本)" style="margin-left:8px;font-size:12px;color:var(--mut);background:#eef2f4;border:1px solid var(--bd);border-radius:999px;padding:2px 9px;white-space:nowrap">v1.23 · 2026/12/04 08:07</span>
 </header>
 <div id="updMask" onclick="if(event.target===this)closeUpd()" style="display:none;position:fixed;inset:0;background:rgba(15,23,32,.5);z-index:9999;align-items:center;justify-content:center;padding:16px">
   <div style="background:var(--card,#fff);color:var(--ink,#1a2630);max-width:520px;width:100%;border-radius:14px;box-shadow:0 18px 60px rgba(0,0,0,.3);padding:22px 22px 18px;font-size:14px;line-height:1.7">
@@ -1158,7 +1189,7 @@ function faLoad(){try{return JSON.parse(localStorage.getItem(FA_KEY))||{}}catch(
 function faSaveAll(o){try{localStorage.setItem(FA_KEY,JSON.stringify(o));return true}catch(e){alert("瀏覽器不允許儲存(無痕模式?)");return false}}
 let FAIDX=null,FAMAP=null,FALAYER=null,FASEL="",FAF={county:"",st:"",q:"",sort:"scale",view:"map"};
 const faN=s=>norm(s||"").replace(/\s/g,"");
-function faScope(f){const t=f.ex&&f.ex.type||"";if(/全國/.test(t))return "all";if(/直轄市|縣市|縣農會|市農會/.test(t)||/^(..[縣市])農會$/.test(faN(f.name)))return "county";return "town";}
+function faScope(f){const t=f.ex&&f.ex.type||"",n=faN(f.name);if(/全國/.test(t)||/^(中華民國|全國)農會$/.test(n))return "all";if(/直轄市|縣市|縣農會/.test(t)||(f.county&&n===faN(f.county)+"農會"))return "county";return "town";}
 function faIndex(){if(FAIDX)return FAIDX;const T={},C={},A={},TOT={agr:{n:0,area:0,fert:0},farm:{n:0,area:0,fert:0}};
   const bump=(o,k,g,r)=>{const x=o[k]=o[k]||{agr:{n:0,area:0,fert:0,top:[]},farm:{n:0,area:0,fert:0,top:[]}};const y=x[g];y.n++;const ha=(r.unit||"").indexOf("公頃")===0?(+r.area||0):0;y.area+=ha;y.fert+=(+r.fert||0);if((+r.fert||0)>0){y.top.push(r);if(y.top.length>40){y.top.sort((a,b)=>b.fert-a.fert);y.top.length=12;}}};
   ["agr","organic","friendly","exorg","trace","tea","tapf"].forEach(k=>{(ALL[k]||[]).forEach(r=>{const g=k==="agr"?"agr":"farm";const tk=faN(r.county)+"|"+faN(r.town);bump(T,tk,g,r);bump(C,faN(r.county),g,r);
@@ -1182,12 +1213,12 @@ function faInit(){const P=document.getElementById('faPane');if(!P.dataset.ok){P.
   <div class="fa-bar"><select id="faCounty" onchange="FAF.county=this.value;faRender()"><option value="">全部縣市</option>${cs.map(c=>`<option>${esc(c)}</option>`).join("")}</select>
   <select id="faSt" onchange="FAF.st=this.value;faRender()"><option value="">全部狀態</option>${FA_ST.map(x=>`<option value="${x[0]||"none"}">${x[1]}</option>`).join("")}</select>
   <input id="faQ" placeholder="搜尋農會名稱" oninput="FAF.q=this.value;clearTimeout(window._faT);window._faT=setTimeout(faRender,250)">
-  <span style="font-size:12px;color:var(--mut)">${FA_ST.map(x=>`<span class="fa-dot" style="background:${x[2]}"></span>${x[1]}`).join("　")}　圓越大＝轄區需求越大</span></div>
-  <div class="fa-bar"><button class="btn" id="faV1" onclick="faView('map')">🗺 地圖＋清單</button><button class="btn sec" id="faV2" onclick="faView('rules')">📋 規則總表(一覽全部農會)</button><button class="btn sec" onclick="faExport()">⬇️ 匯出 CSV</button></div>
+  <span class="fa-legend" style="font-size:12px;color:var(--mut)">${FA_ST.map(x=>`<span class="fa-dot" style="background:${x[2]}"></span>${x[1]}`).join("　")}　圓越大＝轄區需求越大</span></div>
+  <div class="fa-bar"><button class="btn" id="faV1" onclick="faView('map')">🗺 地圖＋清單</button><button class="btn sec" id="faV2" onclick="faView('rules')">📋 規則總表<span class="fa-long">(一覽全部農會)</span></button><button class="btn sec" onclick="faExport()">⬇️ 匯出 CSV</button></div>
   <div class="fa-grid" id="faGrid"><div><div id="faMap"></div></div><div class="fa-list" id="faList"></div></div>
   <div id="faRules" class="fa-list" style="display:none;max-height:none"></div>
   <div class="tagline" style="margin-top:8px;font-size:12px;color:var(--mut)">規模推估＝轄區產銷班面積×作物用肥係數，與個別農戶(有機/友善/曾有機/溯源/茶農/產銷履歷)推估取較大值(避免重複計算)；係數：蔬菜10、花卉8、果樹8、茶6、稻作雜糧2、其他4 噸/公頃/年。地圖座標：OpenStreetMap。客戶卡資料只存在這台裝置(戰情室備份會一併帶走)。</div>`;
-  faLeaflet(()=>{FAMAP=L.map('faMap',{preferCanvas:true}).setView([23.7,120.9],7);
+  faLeaflet(()=>{FAMAP=L.map('faMap',{preferCanvas:true});FAMAP.fitBounds([[21.9,119.6],[25.3,122.0]]);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(FAMAP);FALAYER=L.layerGroup().addTo(FAMAP);faRender();});}
   faRender();}
 function faFilt(){const q=(FAF.q||"").trim();return faRows().filter(x=>(!FAF.county||x.f.county===FAF.county)&&(!FAF.st||(FAF.st==="none"?!(x.c.status):x.c.status===FAF.st))&&(!q||x.f.name.includes(q)||norm(x.f.name).includes(norm(q))));}
@@ -1215,14 +1246,14 @@ function faExport(){const R=faFilt();const q=v=>`"${String(v==null?"":v).replace
 function faRender(){const R=faFilt(),all=faRows();
   if(FAF.view==="rules"){const el=document.getElementById('faRules');if(el){const so=FAF.sort;R.sort((a,b)=>so==="name"?a.f.name.localeCompare(b.f.name,"zh-Hant"):b.st.est-a.st.est);el.innerHTML=faRulesHTML(R);}}
   const tot=faIndex();const nCoop=all.filter(x=>x.c.status==="coop").length,nTalk=all.filter(x=>x.c.status==="talk").length,nVis=all.filter(x=>x.o.last||(x.o.inter&&x.o.inter.length)).length;
-  const sumTown=all.filter(x=>x.st.sc==="town").reduce((s,x)=>s+x.st.est,0);
-  document.getElementById('faKpi').innerHTML=`<div><b>${fmt(all.length)}</b><span>全台農會(含辦事處)</span></div><div><b>${fmt(Math.max(tot.TOT.agr.fert,tot.TOT.farm.fert))}</b><span>全台有機質肥料潛在需求(噸/年)</span></div><div><b>${fmt(sumTown)}</b><span>鄉鎮農會轄區潛在需求合計</span></div><div><b style="color:#1b9e4b">${nCoop}</b><span>已合作</span></div><div><b style="color:#f0a83a">${nTalk}</b><span>洽談中</span></div><div><b>${nVis}</b><span>已拜訪過</span></div>`;
+  const sumTown=(()=>{const seen=new Set();return all.filter(x=>x.st.sc==="town").reduce((s,x)=>{const k=faN(x.f.county)+"|"+faN(x.f.town);if(seen.has(k))return s;seen.add(k);return s+x.st.est;},0);})();
+  document.getElementById('faKpi').innerHTML=`<div><b>${fmt(all.length)}</b><span>全台農會(含辦事處)</span></div><div><b>${fmt(Math.max(tot.TOT.agr.fert,tot.TOT.farm.fert))}</b><span>全台有機質肥料潛在需求(噸/年)</span></div><div><b style="color:#1b9e4b">${nCoop}</b><span>已合作</span></div><div><b style="color:#f0a83a">${nTalk}</b><span>洽談中</span></div><div><b>${nVis}</b><span>已拜訪過</span></div>`;
   const so=FAF.sort;R.sort((a,b)=>so==="name"?a.f.name.localeCompare(b.f.name,"zh-Hant"):so==="county"?(a.f.county||"").localeCompare(b.f.county||"","zh-Hant"):b.st.est-a.st.est);
   let h=`<table><tr><th onclick="FAF.sort='name';faRender()">農會</th><th onclick="FAF.sort='county';faRender()">縣市</th><th onclick="FAF.sort='scale';faRender()">推估噸/年 ▼</th><th>狀態</th><th>手續費</th><th>收款</th><th>上次拜訪</th></tr>`;
   R.forEach(x=>{const c=x.c;h+=`<tr class="r" onclick="faOpen('${x.f.id}')"><td><span class="fa-dot" style="background:${faColor(c)}"></span>${esc(x.f.name)}${x.ll?"":' <span title="尚無座標" style="color:#bbb">⌖</span>'}</td><td>${esc(x.f.county||"")}${x.st.sc==="town"?"":`<span style="font-size:11px;color:var(--mut)">(${x.st.sc==="all"?"全國":"全縣"})</span>`}</td><td style="text-align:right">${fmt(x.st.est)}</td><td>${(FA_ST.find(y=>y[0]===(c.status||""))||FA_ST[0])[1]}</td><td>${c.fee?esc(c.fee+(c.feeUnit||"")):"—"}</td><td title="${esc((FA_PAY.find(y=>y[0]===(c.pay||""))||FA_PAY[0])[1])}${c.term?"｜票期 "+esc(c.term):""}">${c.pay?["","①","②","③","④"][+c.pay]:"—"}</td><td>${x.o.last?String(x.o.last).slice(5):"—"}</td></tr>`;});
   document.getElementById('faList').innerHTML=h+`</table>`+(R.length?"":`<div style="padding:20px;text-align:center;color:#999">沒有符合的農會</div>`);
   if(FAMAP&&FALAYER){FALAYER.clearLayers();const mx=Math.max(1,...R.filter(x=>x.st.sc==="town").map(x=>x.st.est));const pts=[];
-    R.forEach(x=>{if(!x.ll)return;const r=x.st.sc==="town"?5+Math.sqrt(x.st.est/mx)*14:8;
+    R.forEach(x=>{if(!x.ll)return;const sm=innerWidth<700?.6:1,r=(x.st.sc==="town"?5+Math.sqrt(x.st.est/mx)*14:8)*sm;
       const m=L.circleMarker(x.ll,{radius:r,color:"#fff",weight:1.5,fillColor:faColor(x.c),fillOpacity:.85}).bindTooltip(`${x.f.name}｜推估 ${fmt(x.st.est)} 噸/年`);m.on('click',()=>faOpen(x.f.id));m.addTo(FALAYER);pts.push(x.ll);});
     if(FAF.county&&pts.length)FAMAP.fitBounds(pts,{padding:[30,30],maxZoom:11});}}
 function faOpen(id){const x=faRows().find(y=>y.f.id===id);if(!x)return;FASEL=id;const f=x.f,c=x.c,o=x.o,st=x.st,cid=crmIdOf(f);
