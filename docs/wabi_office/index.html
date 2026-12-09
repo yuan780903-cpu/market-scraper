@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一樓侘寂辦公室</title>
+<meta name="claude:search" content="一間小型一樓辦公室的室內設計修改提案，把設計師的灰白現代版改成明亮的現代侘寂風。頁面可以拖曳比較設計師原圖與修改後的效果圖，並列出材質板、平面與燈光配置、逐項規格和給設計師的修改清單。像一本建築師的材質提案冊。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  calm, airy, a designer's proposal handed to a client
+   IDEA   a material sample folio: the swatches are physical chips, the plan is a drafted sheet
+   PICTURE before/after drag comparison of the three renders, large, at the top
+   COLOUR warm off-white plaster ground, charcoal ink, natural oak support, clay accent
+   TYPE   Noto Serif TC for titles, Noto Sans TC for text
+   LAYOUT title over full-width comparison; folio grids below; phone stacks title, picture, tabs */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f4ef,#1b1917);--panel:light-dark(#ede7dd,#25221f);--ink:light-dark(#2a2622,#ede6db);
+--muted:light-dark(#6c6359,#aca295);--line:light-dark(#dcd3c6,#3b3631);--oak:#b48a5e;--clay:light-dark(#9c5a3a,#d08a66);
+--chip:light-dark(#fff,#2c2825)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2{font-family:"Noto Serif TC","Songti TC",serif;font-weight:600;letter-spacing:-.01em;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px)}
+h2{font-size:clamp(24px,2.8vw,32px);margin-bottom:6px}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:0 0 12px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.top{background:var(--panel)}
+.lede{max-width:62ch;color:var(--muted);font-size:17px;margin-top:12px}
+.sub{color:var(--muted);max-width:66ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 14px}
+.tabs button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:focus-visible,.cmp input:focus-visible,.copy:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
+.cmp{position:relative;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#ccc;touch-action:pan-y}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;user-select:none;pointer-events:none}
+.cmp .after{clip-path:inset(0 0 0 var(--x,50%))}
+.cmp .bar{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.cmp .knob{position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff;color:#2a2622;display:grid;place-items:center;font-size:18px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.tag{position:absolute;top:12px;padding:4px 10px;border-radius:4px;font-size:13px;background:rgba(20,18,16,.72);color:#fff}
+.tag.l{left:12px}.tag.r{right:12px}
+.cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-top:10px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:16px;margin-top:22px}
+.chip{background:var(--chip);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.sw{height:96px}
+.chip div.t{padding:12px 14px 14px}
+.chip b{display:block;font-size:16px}
+.chip span{display:block;color:var(--muted);font-size:14px;line-height:1.5}
+.plaster{background:radial-gradient(circle at 30% 40%,rgba(255,255,255,.55),transparent 60%),radial-gradient(circle at 75% 70%,rgba(0,0,0,.05),transparent 55%),#ece6dc}
+.plaster2{background:radial-gradient(circle at 60% 30%,rgba(255,255,255,.45),transparent 60%),radial-gradient(circle at 20% 80%,rgba(0,0,0,.07),transparent 55%),#d8cdbf}
+.oak{background:repeating-linear-gradient(92deg,rgba(255,255,255,.10) 0 3px,transparent 3px 9px),repeating-linear-gradient(88deg,rgba(80,50,20,.12) 0 1px,transparent 1px 13px),#b48a5e}
+.metal{background:linear-gradient(135deg,#3a3633,#24211f)}
+.reed{background:repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 6px,rgba(200,205,200,.55) 6px 9px,rgba(255,255,255,.9) 9px 12px),#e4e7e2}
+.vl106{background:url(fl106.jpg) center/cover}
+.stone{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='52' height='90' viewBox='0 0 52 90'><g stroke='%23554' stroke-width='1' stroke-opacity='.55'><path d='M26 0L52 15V45L26 60L0 45V15Z' fill='%23ece9e4'/><path d='M0 45L26 60V90' fill='none'/><path d='M52 45L26 60' fill='none'/><path d='M26 60L52 75V105L26 120L0 105V75Z' fill='%23b9a593'/><path d='M0 -15L0 15L-26 30' fill='%23d6d3ce'/></g></svg>") 0 0/52px 90px,#d9d5cf}
+.washi{background:repeating-linear-gradient(0deg,rgba(180,165,140,.18) 0 1px,transparent 1px 11px),radial-gradient(circle,#fffaf0,#efe7d8)}
+.linen{background:repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 1px,transparent 1px 3px),#dcd3c4}
+.clayc{background:radial-gradient(circle at 35% 35%,#c27d5a,#8e4f31)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start;margin-top:22px}
+.sheet{background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:12px}
+.sheet svg{width:100%;height:auto;display:block}
+ol.keys{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+ol.keys li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px}
+ol.keys i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:2px}
+ol.keys span{color:var(--muted);font-size:15px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:18px}
+th,td{text-align:left;vertical-align:top;padding:12px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--muted);font-size:14px}
+td:first-child{font-weight:700;white-space:nowrap}
+td.was{color:var(--muted)}
+.cost{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.cost div{background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+.cost ul{margin:6px 0 0;padding-left:1.1em;color:var(--muted);font-size:15px}
+.cost h3 em{font-style:normal;color:var(--clay)}
+.brief{background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:18px;white-space:pre-wrap;font-size:15px;line-height:1.75;margin:16px 0 12px}
+.copy{font:inherit;font-size:15px;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.note{font-size:13px;color:var(--muted);margin-top:20px}
+.alt{background:var(--panel)}
+.flrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:12px;margin-top:20px}
+.flrow button{font:inherit;text-align:left;padding:0;border:2px solid var(--line);border-radius:6px;background:var(--chip);color:var(--ink);cursor:pointer;overflow:hidden}
+.flrow button img{width:100%;height:64px;object-fit:cover;display:block}
+.flrow button span{display:block;padding:6px 8px 8px;font-size:13px;line-height:1.35}
+.flrow button b{display:block;font-size:14px}
+.flrow button[aria-pressed=true]{border-color:var(--clay)}
+.flrow button:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
+.flrow em{font-style:normal;color:var(--clay);font-size:12px}
+
+.styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:20px;margin-top:22px}
+.st{background:var(--chip);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.st img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.st .b{padding:14px 16px 16px;display:grid;gap:6px}
+.st h3{font-size:18px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.st h3 small{font-size:13px;font-weight:500;color:var(--clay);white-space:nowrap}
+.st p{margin:0;color:var(--muted);font-size:15px}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
+.st dl{margin:4px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:14px}
+.st dt{color:var(--muted)}.st dd{margin:0}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.seg button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
+@media(max-width:820px){.grid2,.cost{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0;white-space:normal}.stack td::before{content:attr(data-l);display:block;color:var(--muted);font-size:13px;font-weight:400}.stack td:first-child::before{display:none}.stack td:first-child{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){.cmp .after,.cmp .bar{transition:clip-path .05s linear}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap">
+<h1>一樓辦公室，改成明亮的現代侘寂</h1>
+<p class="lede">格局、家具位置、電視和大門都照設計師原案不動，只換材質跟光。牆用礦物塗料當主角，木頭只留在桌子、凳子和展示格，隔屏改成細框長虹玻璃，燈光調到辦公照度，電視下方不做櫃子。</p>
+<div class="tabs" role="group" aria-label="切換視角">
+<button id="t1" aria-pressed="true" data-v="1">主牆＋展示櫃</button>
+<button id="t3" aria-pressed="false" data-v="3">入口隔屏</button>
+<button id="t6" aria-pressed="false" data-v="6">電視牆</button>
+</div>
+<div class="cmp" id="cmp">
+<img class="before" id="ib" src="before1.jpg" alt="設計師原案效果圖">
+<img class="after" id="ia" src="after1.jpg" alt="現代侘寂版效果圖">
+<div class="bar"><div class="knob">⇆</div></div>
+<span class="tag l">設計師原案</span><span class="tag r">侘寂版</span>
+<input type="range" id="sl" min="0" max="100" value="50" aria-label="拖曳比較原案與侘寂版">
+</div>
+<div class="cap"><span id="vc">主牆從灰色格柵改成礦物塗料牆，右側高櫃改暖白平板門，留一格木作展示格。</span><span>左右拖曳比較</span></div>
+</div>
+</header>
+
+<section class="band" id="styles">
+<div class="wrap">
+<h2>風格選擇：同一個空間，五種方向</h2>
+<p class="sub">都照你的要求：要亮、辦公用、不做電視櫃、不用格柵、不要全木頭。格局和家具位置相同，只換主牆、櫃子、地板和燈。下面的材質與規格是第一個「暖白侘寂」的版本，選定別的風格後再換成那一版的規格。</p>
+<div class="styles" id="stylegrid"></div>
+</div>
+</section>
+
+<section class="band alt" id="floor">
+<div class="wrap">
+<h2>地板：定案 VL-106 燕麥奶灰</h2>
+<p class="sub">七款樣品套進同一個空間比較後，選定最淺最亮的 VL-106。其他六款留著做對照，點下面的樣品可以切換。</p>
+<div class="grid2">
+<div><img id="flimg" src="fv106.jpg" alt="地板效果圖" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:block"></div>
+<div>
+<h3 id="flname" style="font-size:22px;font-family:'Noto Serif TC',serif"></h3>
+<p id="flspec" class="sub" style="margin:2px 0 10px;font-size:14px"></p>
+<p id="fldesc"></p>
+<p id="flpair" class="sub"></p>
+</div>
+</div>
+<div class="flrow" id="flrow" role="group" aria-label="選擇地板"></div>
+<h3 style="margin:34px 0 6px;font-size:20px;font-family:'Noto Serif TC',serif">VL-106 燕麥奶灰：大面效果</h3>
+<p class="sub" style="margin:0 0 12px">鏡頭拉高拉廣，看整片地板鋪起來的樣子。左：從入口看主牆與展示櫃；右：入口隔屏旁。</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px">
+<img src="big106a.jpg" alt="VL-106 燕麥奶灰地板大面效果，主牆與展示櫃視角" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:block" loading="lazy">
+<img src="big106b.jpg" alt="VL-106 燕麥奶灰地板大面效果，入口隔屏視角" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:block" loading="lazy">
+</div>
+<p class="note">效果圖是 AI 依樣品照片改繪的，實際顏色請以樣品在現場燈光下為準。VL 系列規格 1220 × 231 mm，厚 5 mm＋1.5 mm 靜音墊。</p>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>材質：灰白換成暖白，木頭只當點綴</h2>
+<p class="sub">整間以淺暖白礦物塗料打底，一面主牆深一階做層次；木色取白橡和煙燻橡之間的自然原色橡木；黑只用在細框和大門。</p>
+<div class="chips" id="chips"></div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+<h2>平面與燈光：四個迴路，對應原本的三個開關</h2>
+<p class="sub">依設計師的平面配置圖（約 423 × 269 cm）繪製，位置只是示意，尺寸以施工圖為準。黃線是間接燈，圓點是崁燈。</p>
+<div class="grid2">
+<div class="sheet"><svg id="plan" viewBox="-30 -30 483 390" role="img" aria-label="平面配置與燈光示意圖"></svg></div>
+<ol class="keys" id="keys"></ol>
+</div>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>迴路</th><th>燈具</th><th>規格</th><th>開關</th></tr></thead>
+<tbody id="lights"></tbody>
+</table>
+</div>
+<p class="note">照度粗估：10 盞崁燈每盞約 900 流明，加上吊燈與間接燈，桌面約 400–500 lux，符合一般辦公需求。實際以燈具型錄為準。</p>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>逐項規格：原案改了哪些</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>位置</th><th>設計師原案</th><th>侘寂版</th><th>施工提醒</th></tr></thead>
+<tbody id="spec"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+<h2>預算：主要多在牆面塗料</h2>
+<p class="sub">跟設計師原案相比的方向，實際金額請設計師依這份清單重新報價。</p>
+<div class="cost" id="cost"></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>給設計師的修改清單</h2>
+<p class="sub">可以直接複製貼到 LINE 給設計師。</p>
+<div class="brief" id="brief"></div>
+<button class="copy" id="copy">複製修改清單</button>
+<p class="note">效果圖是以設計師的 3D 圖為底、用 AI 改繪的風格示意，材質與比例以設計師施工圖為準。</p>
+</div>
+</section>
+
+<script>
+{
+const views={
+1:'主牆從灰色格柵改成礦物塗料牆，右側高櫃改暖白平板門，留一格木作展示格。',
+3:'交錯的黑鐵格柵改成霧黑細框＋整片長虹玻璃，線條乾淨，跟大門黑框呼應。',
+6:'電視照原案掛牆，下方不做櫃子；牆面礦物塗料，天花樑下藏一道間接燈。'};
+const cmp=document.getElementById('cmp'),sl=document.getElementById('sl'),ib=document.getElementById('ib'),ia=document.getElementById('ia'),vc=document.getElementById('vc');
+const setX=v=>cmp.style.setProperty('--x',v+'%');
+sl.addEventListener('input',()=>setX(sl.value));
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+ const v=b.dataset.v;ib.src='before'+v+'.jpg';ia.src='after'+v+'.jpg';vc.textContent=views[v];
+ document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ sl.value=50;setX(50);}));
+cmp.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){sl.value=Math.max(0,Math.min(100,+sl.value+(e.key==='ArrowLeft'?-5:5)));setX(sl.value);}});
+
+const styles=[
+['after1.jpg','暖白侘寂','目前這版','礦物塗料牆有手作紋理，配原色橡木和和紙燈，溫潤但明亮。',['#ece6dc','#d8cdbf','#b48a5e','#2b2826'],'暖灰米礦物塗料','暖白平板','暖灰米石紋','3000K'],
+['s1.jpg','灰調微水泥','安靜沉穩','中性灰的微水泥主牆配胡桃木桌，冷靜、耐看，比較不挑人。',['#d6d3ce','#bdb8b0','#6b4a33','#3a3633'],'淺灰微水泥','淺灰平板','淺灰微水泥感磚','3500K'],
+['s2.jpg','陶土暖色','溫暖有個性','主牆是陶土色礦物塗料，配洞石和橡木，最有記憶點，客人一進門就有印象。',['#c98a6a','#efe7db','#d9c9b0','#b48a5e'],'陶土色礦物塗料','暖白平板＋洞石展示格','米色洞石紋磚','3000K'],
+['s3.jpg','墨色對比','最有商務感','一面炭灰主牆，其他全白，對比俐落、專業，適合接待客戶和開會。',['#3d3a37','#f5f2ed','#b48a5e','#c9c4bc'],'炭灰礦物塗料','白色平板','淺灰石紋磚','3500K'],
+['s4.jpg','無印淨白','最亮','全白加淺色木和白布吊燈，空間看起來最大最亮，最省、也最不會退流行。',['#f7f5f1','#ece8e1','#d9c4a3','#bfb6a8'],'白色塗料＋淺木層板','白色平板','淺暖白霧面磚','4000K']];
+const hexf=['h0.jpg','h1.jpg','h2.jpg','h3.jpg','h4.jpg'],vlf=['v0.jpg','v1.jpg','v2.jpg','v3.jpg','v4.jpg'];
+document.getElementById('stylegrid').innerHTML=styles.map((s,i)=>`<article class="st"><img src="${vlf[i]}" data-a="${s[0]}" data-b="${hexf[i]}" data-c="${vlf[i]}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.dataset.b}" alt="${s[1]}風格效果圖" loading="lazy"><div class="b"><div class="seg" role="group" aria-label="${s[1]}地板切換"><button aria-pressed="true" data-k="c">VL-106 定案</button><button aria-pressed="false" data-k="b">PH-1 六角</button><button aria-pressed="false" data-k="a">原規劃</button></div><h3>${s[1]}<small>${s[2]}</small></h3><div class="dots">${s[4].map(c=>`<i style="background:${c}"></i>`).join('')}</div><p>${s[3]}</p><dl><dt>主牆</dt><dd>${s[5]}</dd><dt>高櫃</dt><dd>${s[6]}</dd><dt>地板</dt><dd>VL-106 燕麥奶灰木紋 SPC</dd><dt>色溫</dt><dd>${s[8]}</dd></dl></div></article>`).join('');
+document.querySelectorAll('.st .seg button').forEach(b=>b.addEventListener('click',()=>{const st=b.closest('.st'),img=st.querySelector('img');img.src=img.dataset[b.dataset.k];st.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));}));
+
+const floors=[
+['fv106.jpg','fl106.jpg','VL-106','燕麥奶灰','木紋 SPC','最淺最亮，帶一點灰白，空間看起來最大，跟淺暖白牆最順。','配：暖白侘寂、無印淨白',2],
+['fv101.jpg','fl101.jpg','VL-101','淺奶茶','木紋 SPC','淺米帶一點粉，比燕麥奶灰暖，溫柔不冷。','配：暖白侘寂、陶土暖色',1],
+['fv102.jpg','fl102.jpg','VL-102','奶油楓木','木紋 SPC','偏黃的淺楓木，明亮又溫暖，有日式感。','配：暖白侘寂、無印淨白',0],
+['fv104.jpg','fl104.jpg','VL-104','自然原木','木紋 SPC','最接近會議桌的原色橡木，很百搭；但桌子和地板顏色太近會糊在一起，桌子可以選深一階。','配：五種風格都可以',0],
+['fv103.jpg','fl103.jpg','VL-103','淺霧灰木','木紋 SPC','灰調木紋，現代、俐落，比較冷靜。','配：灰調微水泥、墨色對比',0],
+['fv105.jpg','fl105.jpg','VL-105','焦糖木','木紋 SPC','最深、最有木頭味，沉穩；但空間會變暗，跟「要亮一點」比較衝突。','配：墨色對比',0],
+['hexclose.jpg','hexsw.jpg','PH-1','六角石紋','石紋 SPC','白灰為主夾米咖色，最有個性。六角要切割，材料多備 10–15%；覺得太花可以只鋪玄關區。','配：暖白侘寂、陶土暖色',0]];
+const flrow=document.getElementById('flrow'),fi=document.getElementById('flimg');
+flrow.innerHTML=floors.map((f,i)=>`<button aria-pressed="${i===0}" data-i="${i}"><img src="${f[1]}" alt=""><span><b>${f[3]}</b>${f[2]}${f[7]==2?' <em>定案</em>':f[7]?' <em>推薦</em>':''}</span></button>`).join('');
+const showF=i=>{const f=floors[i];fi.src=f[0];document.getElementById('flname').textContent=f[2]+' '+f[3]+(f[7]==2?'（定案）':f[7]?'（推薦）':'');document.getElementById('flspec').textContent=f[4];document.getElementById('fldesc').textContent=f[5];document.getElementById('flpair').textContent=f[6];flrow.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));};
+flrow.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>showF(+b.dataset.i)));
+showF(0);
+
+const chips=[
+['plaster','淺暖白礦物塗料','全室牆面。手抹紋理，霧面'],
+['plaster2','暖灰米礦物塗料','主牆，深一階，配洗牆燈'],
+['oak','自然原色橡木','會議桌、凳子、展示格內部'],
+['metal','霧黑細框','隔屏框料約 2 cm，同大門黑框'],
+['reed','長虹玻璃','隔屏面板，透光不透視'],
+['vl106','VL-106 燕麥奶灰地板','木紋 SPC 卡扣，1220×231mm，防潮'],
+['washi','和紙吊燈','會議桌上方，直徑 45–50 cm'],
+['linen','亞麻布','凳子坐墊、窗簾'],
+['clayc','陶土器物','展示格點綴，不超過三件']];
+document.getElementById('chips').innerHTML=chips.map(c=>`<div class="chip"><div class="sw ${c[0]}"></div><div class="t"><b>${c[1]}</b><span>${c[2]}</span></div></div>`).join('');
+
+const keys=[
+['主牆','灰色格柵拿掉，改暖灰米礦物塗料，天花加一條洗牆燈'],
+['入口隔屏','霧黑細框＋長虹玻璃，位置同原案'],
+['展示櫃＋收納高櫃','暖白平板門，靠主牆一側開一格橡木展示格'],
+['電視牆','電視照掛，下方淨空不做櫃，線路預埋'],
+['會議桌＋和紙吊燈','桌子位置不變，吊燈在桌面正上方'],
+['大門','C9B-3019，木紋選原色橡木系，跟室內呼應']];
+document.getElementById('keys').innerHTML=keys.map((k,i)=>`<li><i>${i+1}</i><div><h3>${k[0]}</h3><span>${k[1]}</span></div></li>`).join('');
+
+const lights=[
+['A 基礎照明','9 cm 深嵌防眩崁燈 × 10','3000K、CRI 90 以上、每盞約 10W','入口二切開關（第 1 切）'],
+['B 間接光','主牆洗牆燈、電視牆樑下燈帶','3000K 燈帶，鋁槽＋霧面罩','入口二切開關（第 2 切）'],
+['C 吊燈','和紙吊燈 × 1','燈泡 3000K，燈底距桌面約 75 cm','單切開關'],
+['D 展示櫃','層板下線燈','3000K，鋁槽嵌入層板','單切開關（櫃旁）']];
+document.getElementById('lights').innerHTML=lights.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+
+const spec=[
+['牆面','白色乳膠漆','淺暖白礦物塗料，手抹紋理','一樓較潮，底層先做防潮處理'],
+['主牆','灰色塑料格柵＋兩側燈條','暖灰米礦物塗料（深一階）＋天花洗牆燈','洗牆燈離牆約 20–30 cm，打出塗料紋理'],
+['入口隔屏','黑鐵方管交錯格柵＋霧玻璃','霧黑細框（約 2 cm）＋長虹玻璃，一到兩道橫料','玻璃用強化，框料可選鋁擠型'],
+['高櫃','白色門片＋不鏽鋼長把手','暖白平板門（同牆色）、隱藏式把手','門片選霧面，不要亮面'],
+['展示格','無','靠主牆一側開一格，內部橡木＋層板燈','放書、檔案盒、公司產品'],
+['電視牆','白牆掛電視','礦物塗料牆，電視照掛，下方不做櫃','HDMI、電源預埋牆內，開會投影用'],
+['天花','白色平頂、一般崁燈','保留平頂與燈溝，崁燈改深嵌防眩 3000K','照度以辦公為準，不要太黃'],
+['地板','淺木紋','VL-106 燕麥奶灰木紋 SPC 卡扣（1220×231mm，5mm＋1.5mm 靜音墊）','可直接鋪在舊磁磚上；縱向順著長邊鋪，空間看起來更深'],
+['會議桌與凳子','淺色圓角板桌、圓凳','原色橡木桌板、橡木凳＋亞麻坐墊','位置和尺寸不變'],
+['大門','—','C9B-3019，黑框＋原色橡木木紋門片','木紋顏色跟會議桌對色']];
+document.getElementById('spec').innerHTML=spec.map(r=>`<tr><td>${r[0]}</td><td class="was">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+
+const cost=[
+['會<em>增加</em>的',['礦物塗料：比乳膠漆貴，工也比較細','和紙吊燈與洗牆燈、層板燈','展示格內的橡木木作']],
+['差不多的',['細框長虹玻璃隔屏，跟原案黑鐵格柵相近','暖白平板門 vs 白色門片','木紋 SPC vs 木紋地板']],
+['可以<em>省</em>的',['主牆不做格柵，省掉格柵材料與燈條','電視下方不做櫃','礦物塗料可只做主牆，其他牆用仿礦物的藝術漆']]];
+document.getElementById('cost').innerHTML=cost.map(c=>`<div><h3>${c[0]}</h3><ul>${c[1].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+
+const brief=`您好，平面配置和家具位置都照原案，想調整風格成「明亮的現代侘寂」，麻煩依以下修改：
+
+1. 牆面：全室改淺暖白礦物塗料（手抹紋理、霧面），主牆用深一階的暖灰米。
+2. 主牆：灰色格柵拿掉，改礦物塗料，天花加一條洗牆燈。
+3. 入口隔屏：黑鐵交錯格柵改成霧黑細框（約 2cm）＋長虹強化玻璃，一到兩道橫料就好。
+4. 高櫃：門片改暖白霧面平板（同牆色）、隱藏式把手；靠主牆那側開一格橡木展示格，加層板燈。
+5. 電視牆：電視照掛，下方不做電視櫃，HDMI 和電源預埋。
+6. 燈光：全部 3000K，崁燈改深嵌防眩（CRI 90 以上），會議桌上方加一盞和紙吊燈；迴路分 崁燈／間接燈／吊燈／展示櫃 四路。
+7. 地板：VL-106 燕麥奶灰木紋 SPC 卡扣（1220×231mm，5mm＋1.5mm 靜音墊），順著空間長邊縱向鋪。
+8. 會議桌和凳子：原色橡木，凳子配亞麻坐墊。
+9. 大門 C9B-3019：門片木紋選原色橡木系，跟會議桌對色。
+
+再麻煩依這版重新出 3D 圖和報價，謝謝！`;
+document.getElementById('brief').textContent=brief;
+const cb=document.getElementById('copy');
+cb.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(brief);cb.textContent='已複製';}catch(e){cb.textContent='請長按上方文字複製';}setTimeout(()=>cb.textContent='複製修改清單',2500);});
+
+/* plan, units = cm */
+const W=423,H=269,css=getComputedStyle(document.documentElement);
+let s='';
+const ink='currentColor';
+s+=`<defs><pattern id="fl" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#cfc6b9" opacity=".35"/><path d="M60 0V60M0 60H60" stroke="#a89e90" stroke-width=".6" opacity=".6"/></pattern></defs>`;
+s+=`<g style="color:var(--ink)">`;
+s+=`<rect x="0" y="0" width="${W}" height="${H}" fill="url(#fl)"/>`;
+// existing platform
+s+=`<rect x="0" y="226" width="105" height="43" fill="var(--panel)" stroke="${ink}" stroke-width=".8" opacity=".9"/><text x="52" y="252" font-size="11" text-anchor="middle" fill="var(--muted)">既有平台</text>`;
+// main wall plaster
+s+=`<rect x="20" y="0" width="205" height="7" fill="#d8cdbf" stroke="${ink}" stroke-width=".6"/>`;
+// cabinet
+s+=`<rect x="383" y="0" width="40" height="170" fill="#ece6dc" stroke="${ink}" stroke-width=".8"/><rect x="383" y="4" width="40" height="62" fill="#b48a5e"/>`;
+s+=`<line x1="383" y1="118" x2="423" y2="118" stroke="${ink}" stroke-width=".5"/>`;
+// partition
+s+=`<rect x="68" y="0" width="5" height="132" fill="#2b2826"/>`;
+// table + stools
+s+=`<rect x="151" y="60" width="180" height="80" rx="4" fill="#b48a5e" stroke="#8c6a45" stroke-width="1"/>`;
+[[241,44],[186,157],[241,157],[296,157],[134,100],[348,100]].forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="14" fill="#dcd3c4" stroke="#8c6a45" stroke-width=".8"/>`);
+s+=`<circle cx="241" cy="100" r="23" fill="#fffaf0" fill-opacity=".85" stroke="#c9b48e" stroke-dasharray="3 2"/>`;
+// tv
+s+=`<rect x="175" y="262" width="110" height="5" fill="#2b2826"/>`;
+// walls
+s+=`<rect x="0" y="0" width="${W}" height="${H}" fill="none" stroke="${ink}" stroke-width="5"/>`;
+// entrance door (left wall)
+s+=`<rect x="-4" y="49" width="8" height="108" fill="var(--bg)"/><path d="M0 49 L108 49 A108 108 0 0 1 0 157" fill="none" stroke="${ink}" stroke-width=".6" stroke-dasharray="3 3" opacity=".6"/><line x1="0" y1="49" x2="0" y2="157" stroke="#2b2826" stroke-width="2"/>`;
+s+=`<text x="-8" y="103" font-size="11" text-anchor="end" fill="var(--muted)" transform="rotate(-90 -14 103)">大門</text>`;
+// side door bottom right
+s+=`<rect x="343" y="265" width="80" height="8" fill="var(--bg)"/><path d="M423 269 L423 349 A80 80 0 0 1 343 269" fill="none" stroke="${ink}" stroke-width=".6" stroke-dasharray="3 3" opacity=".6"/><text x="383" y="364" font-size="11" text-anchor="middle" fill="var(--muted)">側門</text>`;
+// lights
+const amber='#e0a43a';
+s+=`<line x1="20" y1="14" x2="225" y2="14" stroke="${amber}" stroke-width="3" stroke-linecap="round" opacity=".9"/>`;
+s+=`<line x1="150" y1="256" x2="310" y2="256" stroke="${amber}" stroke-width="3" stroke-linecap="round" opacity=".9"/>`;
+s+=`<line x1="380" y1="12" x2="380" y2="62" stroke="${amber}" stroke-width="2" opacity=".9"/>`;
+[[115,35],[200,30],[285,30],[355,190],[115,195],[200,205],[285,205],[355,40],[35,75],[35,200]].forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#fff" stroke="${amber}" stroke-width="2"/>`);
+// callouts
+const co=[[122,-16,1],[58,150,2],[403,90,3],[230,286,4],[241,100,5],[-18,40,6]];
+co.forEach(c=>s+=`<circle cx="${c[0]}" cy="${c[1]}" r="10" fill="var(--ink)"/><text x="${c[0]}" y="${c[1]+4}" font-size="12" font-weight="700" text-anchor="middle" fill="var(--bg)">${c[2]}</text>`);
+s+=`</g>`;
+document.getElementById('plan').innerHTML=s;
+}
+</script>
+</body>
+</html>
