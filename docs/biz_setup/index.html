@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>開業流程與稅費地圖</title>
+<meta name="claude:search" content="台灣成立企業社（行號）或有限公司的完整流程地圖，用路線圖畫出兩種型態的設立步驟，並白話說明開辦費、營業稅、所得稅、記帳與健保等未來成本。內含型態比較表、一年報稅行事曆、所得稅試算器與常見地雷，類似創業開業懶人包。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#ece8e2);--mute:light-dark(#5b554e,#a8a199);--panel:light-dark(#fff,#221f1c);--line:light-dark(#c9c3ba,#3b3632);--brick:light-dark(#c8371e,#ec5a3f);--soft:light-dark(#f6e3de,#3a201a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Schibsted Grotesk","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.1;margin:0 0 14px;font-weight:700}
+h2{font-size:clamp(24px,3.2vw,34px);line-height:1.2;margin:0 0 8px}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--brick)}
+.lead{font-size:18px;max-width:62ch}
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:20px 0 22px}
+.verdict div{background:var(--panel);padding:16px 18px;border-top:4px solid var(--ink)}
+.verdict div.hot{border-top-color:var(--brick)}
+.verdict b{display:block;font-size:20px;margin-bottom:4px}
+.map{background:var(--panel);padding:12px;overflow-x:auto}
+.map svg{display:block;width:100%;min-width:720px;height:auto;color:var(--ink)}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+nav.scroll{display:flex;gap:8px;padding:12px max(5vw,16px);background:var(--ink);position:relative}
+nav.scroll a{flex:none;color:var(--bg);text-decoration:none;padding:10px 12px;font-weight:600;font-size:15px;border-radius:4px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--brick);color:#fff;outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.scroll{overflow-x:auto}
+.alt{background:var(--panel)}
+table{width:100%;border-collapse:collapse;margin-top:14px;background:var(--panel)}
+.alt table{background:var(--bg)}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}
+thead th{background:var(--ink);color:var(--bg);font-weight:600}
+tbody th{font-weight:700;white-space:nowrap}
+td.win{color:var(--brick);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px;margin-top:18px}
+.route h3{padding:10px 14px;color:#fff;background:var(--ink);margin:0}
+.route.c h3{background:var(--brick)}
+.route ol{list-style:none;margin:0;padding:0;background:var(--panel)}
+.route li{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:14px;border-bottom:1px solid var(--line)}
+.route li i{font-style:normal;width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font-weight:700}
+.route.c li i{border-color:var(--brick)}
+.route small{display:block;color:var(--mute);font-size:14px}
+.route .fee{font-weight:700;color:var(--brick);font-size:14px}
+.note{background:var(--soft);padding:14px 16px;margin-top:16px;max-width:none}
+.bars{margin-top:16px;display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:minmax(0,15em) 1fr;gap:12px;align-items:center}
+.bar .t{height:34px;background:var(--line);position:relative}
+.bar .t span{display:block;height:100%;background:var(--ink)}
+.bar.hi .t span{background:var(--brick)}
+.bar em{font-style:normal;font-weight:700;white-space:nowrap}
+@media(max-width:600px){.bar{grid-template-columns:1fr}}
+.calc{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px}
+.calc label{display:grid;gap:4px;font-weight:600;font-size:15px}
+input,select{font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:4px;width:14em}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px;margin-top:16px}
+.cal div{background:var(--bg);padding:12px;min-height:110px}
+.cal b{font-size:22px;display:block;margin-bottom:6px}
+.cal p{font-size:14px;margin:0 0 6px;line-height:1.45}
+.tag{display:inline-block;font-size:13px;padding:0 6px;margin-right:4px;border:1px solid currentColor;border-radius:3px}
+.tag.C{color:var(--brick)}
+.legend{font-size:14px;color:var(--mute);margin-top:10px}
+.pick{display:grid;gap:8px;margin-top:14px}
+.pick label{display:flex;gap:12px;align-items:center;background:var(--panel);padding:10px 14px;min-height:48px;cursor:pointer}
+.pick input{width:22px;height:22px;min-height:0;accent-color:var(--brick)}
+#out{margin-top:14px;padding:16px 18px;background:var(--ink);color:var(--bg)}
+#out b{font-size:20px;display:block;margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;margin-top:16px}
+.grid2 div{background:var(--panel);padding:16px 18px}
+.alt .grid2 div{background:var(--bg)}
+.tel{font-weight:700;white-space:nowrap}
+footer{background:var(--ink);color:var(--bg)}
+footer a{color:var(--bg)}
+footer p,footer li{font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td,.stack tbody th{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack tbody th{padding-inline-start:0;font-size:15px}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line);padding-inline:12px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<h1>開企業社還是有限公司：流程、稅與成本地圖</h1>
+<p class="lead">一句話結論：一個人做、生意規模還小、客戶多是個人，先開「小規模企業社」最省錢省事；客戶要統一發票、月營業額會超過 20 萬、怕欠債賠到家產，或要找人入股，就開「有限公司」。</p>
+<div class="verdict">
+<div><b>先開企業社，如果…</b>自己一個人經營、月營業額 20 萬以下、客戶多為一般消費者、想把開銷壓到最低。之後做大可以再改組成公司。</div>
+<div class="hot"><b>直接開有限公司，如果…</b>客戶是公司要發票報帳、要接標案或跟銀行貸款、有合夥人或投資人、生意有賠償風險，需要「賠錢只賠到出資額」。</div>
+</div>
+<figure class="map" style="margin:0">
+<svg viewBox="0 0 960 400" role="img" aria-label="路線圖：從想創業出發，選擇企業社路線約1到2週，或有限公司路線約2到4週，兩條路都在開始營業會合，之後進入每年稅務循環">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<path d="M60 200H170" stroke="currentColor" stroke-width="10" fill="none" stroke-linecap="round"/>
+<path d="M170 200C215 200 225 110 270 110H660C715 110 715 200 760 200" stroke="currentColor" stroke-width="10" fill="none"/>
+<path d="M170 200C215 200 225 290 270 290H690C735 290 735 200 760 200" stroke="var(--brick)" stroke-width="10" fill="none"/>
+<path d="M760 200H832" stroke="currentColor" stroke-width="10" fill="none"/>
+<circle cx="884" cy="200" r="44" fill="none" stroke="var(--brick)" stroke-width="6" stroke-dasharray="200 76" marker-end="url(#ar)"/>
+<g font-size="14" fill="currentColor" text-anchor="middle" font-weight="600">
+<circle cx="60" cy="200" r="13" fill="var(--panel)" stroke="currentColor" stroke-width="5"/>
+<text x="60" y="236">想創業</text>
+<circle cx="170" cy="200" r="13" fill="var(--panel)" stroke="currentColor" stroke-width="5"/>
+<text x="170" y="236">選型態</text>
+<text x="270" y="48" text-anchor="start" font-size="16" font-weight="700">企業社路線　約 1–2 週</text>
+<g id="up"></g>
+<text x="270" y="364" text-anchor="start" font-size="16" font-weight="700" fill="var(--brick)">有限公司路線　約 2–4 週</text>
+<g id="dn"></g>
+<circle cx="760" cy="200" r="20" fill="var(--panel)" stroke="currentColor" stroke-width="6"/>
+<text x="760" y="248" font-size="16" font-weight="700">開始營業</text>
+<text x="884" y="196" font-size="14">每年</text>
+<text x="884" y="214" font-size="14">報稅循環</text>
+<text x="884" y="270" font-size="13" font-weight="400">營業稅・5月結算</text>
+</g>
+</svg>
+<figcaption>兩條路線都由「名稱預查」開始，最後都要向國稅局完成稅籍登記才算能合法開業；之後每年固定要報營業稅與所得稅。</figcaption>
+</figure>
+</div>
+</header>
+
+<nav class="scroll" aria-label="章節">
+<a href="#type">選型態</a><a href="#steps">設立流程</a><a href="#cost">開辦費</a><a href="#tax">稅怎麼算</a><a href="#calc">試算</a><a href="#year">每年行事曆</a><a href="#fixed">固定成本</a><a href="#close">結束營業</a><a href="#traps">地雷與窗口</a>
+</nav>
+
+<section class="band" id="type">
+<div class="wrap">
+<h2>兩種型態最大的差別：出事時賠不賠到你自己的財產</h2>
+<p>企業社（又叫行號、商號）在法律上就是「你本人」；有限公司是另一個「法人」，公司欠的錢原則上不會追到你家。其他差異都跟著這一點而來。</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>項目</th><th>企業社／行號（獨資、合夥）</th><th>有限公司</th></tr></thead>
+<tbody id="cmp"></tbody>
+</table>
+</div>
+<h3 style="margin-top:28px">30 秒幫你判斷</h3>
+<div class="pick" id="pick"></div>
+<div id="out" aria-live="polite"></div>
+</div>
+</section>
+
+<section class="band alt" id="steps">
+<div class="wrap">
+<h2>設立流程：照順序一步一步辦</h2>
+<p>現在大多可在「經濟部商工登記一站式線上申請」一次送件，商業／公司登記核准後，資料會自動轉給國稅局辦稅籍登記，不用跑兩個地方。</p>
+<div class="cols">
+<div class="route"><h3>企業社（行號）</h3><ol id="r1"></ol></div>
+<div class="route c"><h3>有限公司</h3><ol id="r2"></ol></div>
+</div>
+<p class="note"><b>還沒做大可以先不登記？</b>每月營業額未達「營業稅起徵點」（賣東西 10 萬元、提供服務 5 萬元，2025 年起適用）的小生意，依商業登記法可以免辦商業登記；網路賣家未達起徵點也可暫免稅籍登記。一旦超過，就要在當月辦理，否則會被補稅加罰。</p>
+</div>
+</section>
+
+<section class="band" id="cost">
+<div class="wrap">
+<h2>開辦費：自己辦，企業社幾千元、公司約一萬元上下</h2>
+<p>政府規費其實很便宜，真正花錢的是會計師簽證和代辦費。以下是一次性費用，金額為市場行情概估。</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>費用項目</th><th>企業社</th><th>有限公司</th><th>說明</th></tr></thead>
+<tbody id="fee"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="tax">
+<div class="wrap">
+<h2>稅怎麼算：營業稅看「開不開發票」，所得稅看「是不是公司」</h2>
+<div class="grid2">
+<div><h3>營業稅（賣東西、收服務費就要繳）</h3>
+<p><b>小規模營業人（只有企業社能申請）：</b>平均月營業額 20 萬元以下，不用開發票，國稅局每季直接寄繳款書，稅率 <b>1%</b>。月營業額沒超過起徵點（貨物 10 萬、勞務 5 萬）就免繳。</p>
+<p><b>使用統一發票（公司原則上都要）：</b>稅率 <b>5%</b>，每兩個月申報一次。實際繳的是「賣出收的 5%」減掉「買進付的 5%」。這 5% 通常是向客人另外加收，不是從你利潤扣。</p></div>
+<div><h3>所得稅（賺到錢才要繳）</h3>
+<p><b>企業社：</b>不繳營利事業所得稅，整年賺的錢全部算成老闆的「營利所得」，5 月跟你的薪水一起報個人綜合所得稅（稅率 5%／12%／20%／30%／40%）。小規模企業社連帳都不用報，國稅局用「營業額 × 同業純益率」幫你核定所得，通常比實際賺的少。</p>
+<p><b>有限公司：</b>公司先繳 <b>20%</b> 營所稅（全年課稅所得 12 萬以下免稅，12–20 萬有減半優惠）。錢留在公司沒分，加徵 <b>5%</b> 未分配盈餘稅；分給你當股利，再併入個人所得稅，可抵 8.5%（每戶上限 8 萬），或選擇 28% 分開計稅。</p></div>
+</div>
+<p class="note"><b>省稅重點：</b>公司可以付你「合理薪水」當費用，降低公司的 20% 營所稅；但這筆薪水會變成你個人的薪資所得。你本身已有正職薪水、個人稅率落在 12–20% 時，公司不一定比較省，下面試算看看。</p>
+</div>
+</section>
+
+<section class="band" id="calc">
+<div class="wrap">
+<h2>試算：一年淨賺同樣的錢，誰繳的所得稅比較多？</h2>
+<p>輸入一年「收入扣掉成本後」的淨利，以及你個人的最高稅率級距（已有正職的人多在 12% 或 20%）。只比較所得稅，不含營業稅與記帳費。</p>
+<div class="calc">
+<label for="p">一年淨利（元）<input id="p" type="number" inputmode="numeric" min="0" step="10000" value="600000"></label>
+<label for="r">你個人的最高稅率<select id="r"><option value="0.05">5%</option><option value="0.12">12%</option><option value="0.2" selected>20%</option><option value="0.3">30%</option><option value="0.4">40%</option></select></label>
+</div>
+<div class="bars" id="bars"></div>
+<p class="legend">粗估方式：企業社＝淨利 × 個人稅率；公司保留盈餘＝20% 營所稅＋5% 未分配盈餘稅；公司全發股利＝20% 營所稅＋股利併入個人稅扣 8.5% 抵減（或 28% 分開計稅，取較低者）。若一筆所得跨越不同級距，實際稅額會略低。小規模企業社是用核定所得計稅，通常最低。</p>
+</div>
+</section>
+
+<section class="band alt" id="year">
+<div class="wrap">
+<h2>每年行事曆：一年固定要報的稅</h2>
+<p>標籤說明：<span class="tag">全部</span>人人都要、<span class="tag">小規模</span>不開發票的企業社、<span class="tag">發票</span>有開統一發票者、<span class="tag C">公司</span>有限公司或有員工者。</p>
+<div class="cal" id="cal"></div>
+<p class="legend">日期以財政部、經濟部當年公告為準；遇假日順延。</p>
+</div>
+</section>
+
+<section class="band" id="fixed">
+<div class="wrap">
+<h2>開業後每月、每年的固定成本</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>項目</th><th>小規模企業社</th><th>開發票企業社</th><th>有限公司</th></tr></thead>
+<tbody id="fix"></tbody>
+</table>
+</div>
+<div class="grid2">
+<div><h3>請員工的成本：薪水再多約 20%</h3><p>老闆要幫員工負擔勞保（7 成）、就業保險、職災保險、健保（6 成）和 6% 勞工退休金。例如月薪 3 萬元，老闆每月另付約 6,000 元。2026 年基本工資為月薪 29,500 元。</p></div>
+<div><h3>你自己的健保：要先問清楚</h3><p>當了負責人，健保原則上要在自己的事業以「雇主」身分投保，費用全額自付；但你同時在別家公司上班，健保署會依你的「主要工作」判斷要在哪裡保。開業前請先打健保署電話確認，避免日後被追繳加罰。</p></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="close">
+<div class="wrap">
+<h2>結束營業：企業社一張歇業單，公司要清算好幾個月</h2>
+<div class="bars" id="end"></div>
+<p class="legend">天數與費用為一般行情概估。公司解散後還要選任清算人、公告催告債權人至少 3 個月、向法院聲報清算完結，期間仍要記帳報稅。</p>
+</div>
+</section>
+
+<section class="band" id="traps">
+<div class="wrap">
+<h2>開業前要避開的地雷</h2>
+<div class="grid2" id="trap"></div>
+<h3 style="margin-top:28px">官方窗口（免費問）</h3>
+<div class="grid2">
+<div><b>線上申請登記</b><br>經濟部商工登記一站式：<a href="https://onestop.nat.gov.tw">onestop.nat.gov.tw</a><br>名稱預查：<a href="https://serv.gcis.nat.gov.tw">商工行政服務入口網</a></div>
+<div><b>稅務問題</b><br>國稅局免付費專線 <span class="tel">0800-000-321</span><br>財政部電子申報繳稅服務網：<a href="https://www.etax.nat.gov.tw">etax.nat.gov.tw</a></div>
+<div><b>健保投保</b><br>健保署諮詢專線 <span class="tel">0800-030-598</span></div>
+<div><b>勞保勞退</b><br>勞保局 <span class="tel">(02) 2396-1266</span></div>
+</div>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<p><b>整理日期：2026 年 12 月 15 日。</b>本頁為一般性白話說明，不是會計或法律意見；稅率、起徵點與規費以財政部、經濟部、健保署最新公告為準，金額為市場行情概估。實際開業前建議找記帳士或會計師對一次。</p>
+<p>參考來源：<a href="https://kpmg.com/tw/zh/home/media/press-releases/2024/12/new-tax-laws-for-2025.html">KPMG 2025 年稅務新制整理（起徵點調高）</a>、<a href="https://ec.ltn.com.tw/article/paper/1672289">自由時報：小店家營業稅起徵點調升至 10 萬</a>、<a href="https://www.nhi.gov.tw/ch/dl-80095-01d22ab5e56b40699040a17b5968ae69-1.pdf">健保署：雇主投保常見問答</a>、<a href="https://www.pro360.com.tw/guide/business_register_cost">PRO360：公司登記費用與流程</a>。</p>
+</div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const up=[[290,'名稱預查'],[400,'備地址證明'],[510,'商業登記'],[620,'稅籍登記']];
+const dn=[[280,'名稱預查'],[380,'股款入帳'],[480,'會計師簽證'],[580,'公司登記'],[680,'稅籍＋發票']];
+$('up').innerHTML=up.map(([x,t])=>`<circle cx="${x}" cy="110" r="11" fill="var(--panel)" stroke="currentColor" stroke-width="5"/><text x="${x}" y="88">${t}</text>`).join('');
+$('dn').innerHTML=dn.map(([x,t])=>`<circle cx="${x}" cy="290" r="11" fill="var(--panel)" stroke="var(--brick)" stroke-width="5"/><text x="${x}" y="324">${t}</text>`).join('');
+
+const cmp=[
+['法律身分','不是法人，商號＝老闆本人','法人，公司和你是兩個人'],
+['欠債責任','無限責任，可能賠到個人財產','以出資額為限（違法或個人作保除外）',1],
+['人數','獨資 1 人；合夥 2 人以上','股東 1 人以上即可'],
+['資本額','無下限；25 萬元以上要附資本證明','無下限，但一律要會計師簽證'],
+['營業稅','可申請小規模 1%，免開發票','原則上開統一發票 5%'],
+['所得稅','不繳營所稅，賺的全併入老闆個人所得稅','公司繳 20%，分股利再併入個人'],
+['記帳','小規模可很簡單','一定要完整記帳、年度結算'],
+['形象與接案','小生意夠用','接大客戶、標案、貸款較有利',1],
+['結束營業','辦歇業登記，簡單','解散＋清算＋法院備查，耗時數月'],
+['設立費用','最便宜','較高（簽證、記帳費）']
+];
+$('cmp').innerHTML=cmp.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td${r[3]?' class="win"':''}>${r[2]}</td></tr>`).join('');
+
+const r1=[
+['公司行號名稱預查','到商工登記一站式或縣市政府，查名稱有沒有人用，同時選好「所營事業」項目。','線上 150 元、臨櫃 300 元'],
+['準備營業地址證明','自有：最近一期房屋稅單或稅籍證明；租的：租約＋屋主身分證影本；借用家人房子：使用同意書。','—'],
+['資本額證明（視情況）','資本額 25 萬元以上要附資本證明，25 萬以下免附。多數一人企業社填 25 萬以下。','—'],
+['向縣市政府申請商業登記','附身分證、申請書、地址證明。約 3–7 個工作天核准。','規費＝資本額 ÷ 4000，最低 1,000 元'],
+['國稅局稅籍登記（自動轉）','核准後資料轉國稅局，會問你要「小規模查定」還是「開統一發票」。','免費'],
+['刻章、開戶、開始營業','刻商號大小章，用商號名義開銀行帳戶（負責人身分證＋登記核准函）。','印章約 500–1,500 元']
+];
+const r2=[
+['公司名稱及所營事業預查','線上申請最快，核准後保留 6 個月，期間內要完成設立。','線上 150 元、臨櫃 300 元'],
+['開「公司籌備處」帳戶存股款','股東把出資的錢存進籌備處帳戶，取得存款餘額證明。','—'],
+['會計師資本額查核簽證','會計師確認股款真的存進去，出具查核報告。這步企業社不用。','約 3,000–10,000 元'],
+['申請公司設立登記','附章程、股東同意書、負責人身分證、地址證明、會計師報告。約 1–2 週核准。','規費＝資本額 ÷ 4000，最低 1,000 元'],
+['稅籍登記、申請統一發票','國稅局登記後，選用電子發票（大部分加值平台免費或低價）。','免費–數百元／月'],
+['刻章、開公司帳戶、轉入資金','籌備處帳戶的錢轉到公司正式帳戶，之後就能動用經營。','印章約 800–2,000 元'],
+['員工投保（有請人才要）','勞保、就保、職災、健保、勞退在僱用當天加保；負責人健保另依規定辦。','見「固定成本」']
+];
+const li=a=>a.map((s,i)=>`<li><i>${i+1}</i><div><b>${s[0]}</b><small>${s[1]}</small><span class="fee">${s[2]}</span></div></li>`).join('');
+$('r1').innerHTML=li(r1);$('r2').innerHTML=li(r2);
+
+const fee=[
+['名稱預查','150–300 元','150–300 元','線上申請最便宜'],
+['登記規費','1,000 元起','1,000 元起','資本額 ÷ 4000，例：資本 100 萬＝1,000 元，500 萬＝1,250 元'],
+['會計師資本簽證','不用','約 3,000–10,000 元','依資本額與事務所報價'],
+['刻印章','500–1,500 元','800–2,000 元','大小章各一顆'],
+['代辦費（可省）','約 3,000–8,000 元','約 8,000–20,000 元','自己線上辦就不用；不含規費和簽證'],
+['自己辦合計','約 2,000–3,000 元','約 5,000–13,000 元','不含資本額本身']
+];
+$('fee').innerHTML=fee.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+
+const fix=[
+['記帳、報稅','多數可自己處理，或年付數千元','約 1,500–2,500 元／月','約 2,000–3,500 元／月，年度結算再加收 1–2 個月'],
+['營業稅','營業額 × 1%（未達起徵點免繳）','銷項 5% 減進項 5%','銷項 5% 減進項 5%'],
+['所得稅','併入個人綜所稅（國稅局核定所得）','併入個人綜所稅（帳上實際所得）','公司 20%，分股利再課個人稅'],
+['發票','不用開（開收據即可）','電子發票平台 0–數百元／月','電子發票平台 0–數百元／月'],
+['負責人健保','依規定可能要在自己事業投保','同左','同左；費率 5.17%，雇主全額自付'],
+['二代健保補充保費','少見','付租金、執行業務費給個人超過門檻要代扣 2.11%','同左，另有雇主補充保費']
+];
+$('fix').innerHTML=fix.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+
+const cal=[
+['1 月',[['發票','申報 11–12 月營業稅（15 日前）'],['公司','扣繳憑單、二代健保扣費申報（月底前）']]],
+['2 月',[['小規模','繳去年第 4 季查定營業稅']]],
+['3 月',[['發票','申報 1–2 月營業稅'],['公司','董監事及持股資料年度申報（公司法 22-1）']]],
+['4 月',[]],
+['5 月',[['全部','個人綜所稅結算申報'],['發票','申報 3–4 月營業稅、營所稅結算（企業社只報不繳）'],['小規模','繳第 1 季查定營業稅'],['公司','營所稅結算＋未分配盈餘稅']]],
+['6 月',[]],
+['7 月',[['發票','申報 5–6 月營業稅']]],
+['8 月',[['小規模','繳第 2 季查定營業稅']]],
+['9 月',[['發票','申報 7–8 月營業稅'],['公司','營所稅暫繳（去年稅額的一半）']]],
+['10 月',[]],
+['11 月',[['發票','申報 9–10 月營業稅'],['小規模','繳第 3 季查定營業稅']]],
+['12 月',[['全部','盤點年底帳務、單據，準備隔年報稅']]]
+];
+$('cal').innerHTML=cal.map(([m,a])=>`<div><b>${m}</b>${a.length?a.map(([t,s])=>`<p><span class="tag${t==='公司'?' C':''}">${t}</span>${s}</p>`).join(''):'<p style="color:var(--mute)">無固定申報</p>'}</div>`).join('');
+
+const end=[
+['企業社：歇業登記',7,'約 1 週・幾乎免費'],
+['有限公司：解散＋清算',180,'約 3–6 個月・代辦 1–3 萬元以上']
+];
+$('end').innerHTML=end.map(([n,d,t],i)=>`<div class="bar${i?' hi':''}"><span>${n}</span><div style="display:flex;gap:10px;align-items:center"><div class="t" style="flex:1"><span style="width:${Math.max(4,d/180*100)}%"></span></div><em>${t}</em></div></div>`).join('');
+
+const trap=[
+['用住家當營業地址','只是登記、沒在家開店接客，可申請房屋稅維持自住稅率；若真的在家營業，房屋稅、地價稅會改用較高的營業用稅率。'],
+['超過起徵點卻沒登記','網路接案、網路銷售也算。被查到要補稅，還可能罰鍰，金流（例如金流平台、銀行入帳）都查得到。'],
+['公司的錢不是你的錢','公司帳戶的錢不能隨意轉回個人戶，會被當成借款或股利。資本額簽證後把錢抽走，屬於違法的虛偽出資。'],
+['本職工作的規定','你目前是受僱員工，先看勞動契約與公司工作規則有沒有禁止兼營或競業，尤其開同產業的生意。'],
+['特許行業要另外申請','食品、農藥販賣、旅行社、補習班等行業要另外取得許可或執照，所營事業代碼要選對，不然會被退件。'],
+['合夥要先寫清楚','企業社合夥人對債務負連帶無限責任。出資比例、分紅、退出方式先白紙黑字寫好。']
+];
+$('trap').innerHTML=trap.map(([h,p])=>`<div><h3>${h}</h3><p style="margin:0">${p}</p></div>`).join('');
+
+const qs=[
+['a','客戶多是公司或機關，會要求開統一發票'],
+['b','預估平均每月營業額會超過 20 萬元'],
+['c','生意可能有欠債、賠償風險（例如進貨賒帳、工程、製造）'],
+['d','打算找合夥人或讓別人投資入股'],
+['e','想用公司名義接標案或向銀行貸款']
+];
+$('pick').innerHTML=qs.map(([k,t])=>`<label for="q${k}"><input type="checkbox" id="q${k}">${t}</label>`).join('');
+const judge=()=>{
+ const on=k=>$('q'+k).checked;
+ let b,t;
+ if(on('c')||on('d')||on('e')){b='建議：有限公司';t='你需要有限責任或公司的對外信用，多花的記帳與設立成本是值得的保險。'}
+ else if(on('a')||on('b')){b='建議：使用統一發票的企業社，或有限公司';t='你需要開發票，但沒有特別的債務風險。企業社開發票就能做，成本較低；要更好的形象再選公司。'}
+ else{b='建議：小規模企業社（不開發票）';t='規模小、客戶是個人，用 1% 營業稅和國稅局核定所得最划算。月營業額還沒到起徵點前，甚至可以先不登記。'}
+ $('out').innerHTML=`<b>${b}</b>${t}`;
+};
+$('pick').addEventListener('change',judge);judge();
+
+const cit=p=>p<=120000?0:p<=200000?Math.min((p-120000)/2,p*.2):p*.2;
+const fmt=n=>Math.round(n).toLocaleString('zh-TW')+' 元';
+const calc=()=>{
+ const p=Math.max(0,+$('p').value||0),r=+$('r').value;
+ const c=cit(p),rest=p-c;
+ const div=Math.min(c+Math.max(0,rest*r-Math.min(rest*.085,80000)),c+rest*.28);
+ const rows=[['企業社（照實際淨利）',p*r],['有限公司・盈餘留在公司',c+rest*.05],['有限公司・全部發成股利',div]];
+ const mx=Math.max(...rows.map(x=>x[1]),1),mn=Math.min(...rows.map(x=>x[1]));
+ $('bars').innerHTML=rows.map(([n,v])=>`<div class="bar${v===mn?' hi':''}"><span>${n}${v===mn?'（最省）':''}</span><div style="display:flex;gap:10px;align-items:center"><div class="t" style="flex:1"><span style="width:${v/mx*100}%"></span></div><em>${fmt(v)}</em></div></div>`).join('');
+};
+$('p').addEventListener('input',calc);$('r').addEventListener('change',calc);calc();
+}
+</script>
+</body>
+</html>
