@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台灣人美股入門手冊</title>
+<meta name="claude:search" content="給台灣投資人的美股入門手冊：從選管道、開戶、選標的、看數據、下單、領息、繳稅到賣出匯回，一頁看完。內含美股即時開收盤時鐘，以及手續費比較、股息實領、最低稅負、美國遺產稅與定期定額複利等試算工具。白底配翡翠綠與淺粉色塊，像一本分格清楚的投資說明書。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0b0b,#eaf4ee);--mute:light-dark(#4b524e,#a8c3b5);
+--em:#00a86b;--emd:light-dark(#00875a,#2fd096);--pink:light-dark(#ffd6e0,#3d1d28);--pinkink:light-dark(#3a0f1c,#ffd6e0);
+--card:light-dark(#f3f7f5,#0a241a);--line:light-dark(#0b0b0b,#2b4d3e);--soft:light-dark(#dfe7e3,#1d3a2e);--blk:light-dark(#0b0b0b,#000)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 "Schibsted Grotesk","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.15;margin:0 0 .5em}
+h1{font-size:clamp(32px,5.2vw,52px);line-height:1.08}
+h2{font-size:clamp(26px,3.4vw,38px)}
+h3{font-size:19px;margin-top:1.2em}
+p{margin:0 0 1em;max-width:70ch}
+a{color:var(--emd)}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.scroll,pre{overflow-x:auto}.scroll a{flex:none}
+code{overflow-wrap:anywhere}
+small,.note{font-size:14px;color:var(--mute)}
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);padding-block:0}
+.top .wrap{display:flex;align-items:center;gap:20px;min-height:58px}
+.brand{flex:none;font-weight:900;font-size:18px;white-space:nowrap;display:flex;align-items:center;gap:8px}
+@media(max-width:520px){.brand span{display:none}.top .wrap{gap:10px}}
+.brand i{display:inline-block;width:18px;height:18px;background:var(--em);border-radius:3px}
+.nav{display:flex;gap:4px}
+.nav a{color:var(--ink);text-decoration:none;padding:10px 10px;border-radius:6px;font-size:15px;font-weight:500}
+.nav a:hover,.nav a:focus-visible{background:var(--card)}
+@media(max-width:900px){.top{position:static}}
+/* hero */
+.hero{background:var(--em);color:#04140d}
+.hero a{color:#04140d}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:stretch}
+@media(max-width:860px){.hero-grid{grid-template-columns:minmax(0,1fr)}}
+.lead{font-size:19px;font-weight:500;max-width:46ch}
+.warn{display:inline-block;background:#fff;color:#0b0b0b;border:2px solid #0b0b0b;padding:8px 12px;font-size:14px;border-radius:4px;max-width:60ch}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:2px solid #04140d;margin-top:22px;background:#fff;color:#0b0b0b}
+@media(max-width:600px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.facts div{padding:14px 14px 12px;border-right:2px solid #04140d}
+.facts div:last-child{border-right:0}
+@media(max-width:600px){.facts div:nth-child(2){border-right:0}.facts div:nth-child(-n+2){border-bottom:2px solid #04140d}}
+.facts b{display:block;font-size:clamp(22px,2.4vw,32px);font-weight:800;line-height:1.1;white-space:nowrap}
+.facts span{font-size:14px}
+.clock{background:#0b0b0b;color:#eaf4ee;border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.clock h3{margin:0;font-size:16px;color:#9fe3c6;font-weight:700}
+.clock .now{font:800 clamp(40px,5vw,56px)/1 "Schibsted Grotesk",sans-serif;letter-spacing:-.01em}
+.state{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:18px}
+.dot{width:12px;height:12px;border-radius:50%;background:#777}
+.dot.on{background:#2fe39a;box-shadow:0 0 0 4px rgba(47,227,154,.25)}
+.dot.pre{background:#ffd6e0}
+.clock dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:6px 0 0;font-size:15px}
+.clock dt{color:#a8c3b5}.clock dd{margin:0;font-weight:600}
+/* journey picture */
+.journey{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;margin-top:clamp(24px,3vw,36px);border:2px solid #04140d;background:#fff}
+@media(max-width:980px){.journey{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:520px){.journey{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.step{position:relative;padding:18px 16px 20px;border-right:2px solid #04140d;color:#0b0b0b;min-height:150px;display:flex;flex-direction:column;gap:6px}
+.step:last-child{border-right:0}
+.step .n{font:800 15px/1 "Schibsted Grotesk",sans-serif;width:30px;height:30px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center}
+.step b{font-size:20px;font-weight:900;line-height:1.2}
+.step span{font-size:14px;line-height:1.5}
+.step.p{background:#ffd6e0}.step.k{background:#0b0b0b;color:#fff}
+.step svg{margin-top:auto;width:100%;height:44px}
+@media(max-width:980px){.step{border-bottom:2px solid #04140d}}
+/* sections */
+.alt{background:var(--card)}
+.pinkband{background:var(--pink);color:var(--pinkink)}
+.pinkband a{color:var(--pinkink)}
+.dark{background:var(--blk);color:#eaf4ee}
+.dark .note,.dark small{color:#a8c3b5}
+.dark a{color:#4fe0a5}
+.kicker{font-size:15px;font-weight:700;color:var(--emd);margin-bottom:6px}
+.dark .kicker{color:#4fe0a5}.pinkband .kicker{color:var(--pinkink)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,36px)}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,28px)}
+@media(max-width:860px){.cols,.cols3{grid-template-columns:minmax(0,1fr)}}
+.box{border:2px solid var(--line);border-radius:6px;padding:20px;background:var(--bg)}
+.box h3:first-child{margin-top:0}
+.box.em{border-color:var(--em)}
+.dark .box{background:#0f1f18;border-color:#2b4d3e;color:#eaf4ee}
+ol,ul{padding-left:1.3em;margin:0 0 1em}
+li{margin-bottom:.35em}
+/* route */
+.route{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:2px solid var(--line);counter-reset:r}
+@media(max-width:860px){.route{grid-template-columns:minmax(0,1fr)}}
+.route div{padding:18px 18px 16px;border-right:2px solid var(--line);border-bottom:2px solid var(--line);counter-increment:r;background:var(--bg)}
+.route div:nth-child(3n){border-right:0}
+.route div:nth-last-child(-n+3){border-bottom:0}
+@media(max-width:860px){.route div{border-right:0;border-bottom:2px solid var(--line)!important}.route div:last-child{border-bottom:0!important}}
+.route div::before{content:"第 " counter(r) " 步";display:inline-block;background:var(--em);color:#04140d;font-weight:800;font-size:14px;padding:2px 10px;border-radius:3px;margin-bottom:8px}
+.route b{display:block;font-size:18px;margin-bottom:4px}
+.route span{font-size:15px;color:var(--mute)}
+/* tables */
+.tbl{overflow-x:auto;margin:10px 0 18px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--soft);vertical-align:top}
+thead th{border-bottom:2px solid var(--line);font-weight:800;white-space:nowrap}
+.dark th,.dark td{border-color:#2b4d3e}
+td b{font-weight:800}
+.tk{font:800 15px "Schibsted Grotesk",sans-serif;white-space:nowrap}
+.good{color:var(--emd);font-weight:700}
+.dark .good{color:#4fe0a5}
+.bad{color:light-dark(#c0123a,#ff8fab);font-weight:700}
+/* bars */
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bar .t{height:22px;background:var(--soft);border-radius:3px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--em)}
+.bar .t i.p{background:#f39ab2}
+.bar .t i.k{background:var(--ink)}
+.bar em{font-style:normal;font-weight:800;white-space:nowrap}
+.split{display:flex;height:54px;border:2px solid var(--line);border-radius:4px;overflow:hidden;margin:10px 0}
+.split div{display:flex;align-items:center;padding:0 14px;font-weight:800;font-size:15px}
+.split .a{background:var(--em);color:#04140d;flex:0 0 78%}
+.split .b{background:#ffd6e0;color:#3a0f1c;flex:1}
+/* timeline */
+.tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:4px solid var(--pinkink);margin:18px 0 22px}
+@media(max-width:600px){.tl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tl div{padding:14px 12px 0 0;position:relative}
+.tl div::before{content:"";position:absolute;top:-12px;left:0;width:20px;height:20px;border-radius:50%;background:var(--pinkink)}
+.tl b{display:block;font-size:17px}
+.tl span{font-size:14.5px}
+/* calculators */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:700px){.calc{grid-template-columns:minmax(0,1fr)}}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:420px){.fields{grid-template-columns:minmax(0,1fr)}}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+input{font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:2px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);width:100%}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #ff5c8a;outline-offset:2px}
+.dark input{background:#0f1f18;color:#eaf4ee;border-color:#3d6b57}
+.out{background:var(--bg);border:2px solid var(--em);border-radius:6px;padding:18px}
+.dark .out{background:#0f1f18}
+.big{font:800 clamp(28px,3.4vw,40px)/1.1 "Schibsted Grotesk","Noto Sans TC",sans-serif;margin:2px 0 6px}
+.out p{font-size:15px;margin-bottom:.5em}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:5px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.dark button{background:#0f1f18;color:#eaf4ee;border-color:#3d6b57}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.dodont{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:2px solid var(--line)}
+@media(max-width:760px){.dodont{grid-template-columns:minmax(0,1fr)}}
+.dodont>div{padding:22px}
+.dodont .y{background:var(--em);color:#04140d}
+.dodont .n{background:#ffd6e0;color:#3a0f1c}
+.dodont h3{margin-top:0}
+footer{background:var(--blk);color:#a8c3b5;font-size:14px}
+footer p{max-width:90ch}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--soft)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap">
+    <div class="brand"><i></i><span>美股入門手冊</span></div>
+    <nav class="nav scroll" aria-label="章節">
+      <a href="#route">路線</a><a href="#channel">管道</a><a href="#open">開戶</a><a href="#picks">標的</a><a href="#data">數據</a><a href="#trade">交易</a><a href="#dividend">領息</a><a href="#tax">稅務</a><a href="#sell">賣出</a><a href="#tips">技巧</a><a href="#calc">試算</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <h1>台灣人投資美股，從開戶到領息一次看懂</h1>
+        <p class="lead">新手最省心的起點：用台灣券商的「複委託」，每月定期定額買一檔美國大盤 ETF，然後長期持有。</p>
+        <p class="warn">本頁是一般知識整理，不是個人化投資建議，作者也不是持牌投資顧問。手續費、優惠與稅率常變動，下單前請以券商官網與財政部最新公告為準。資料整理於 2026 年 12 月。</p>
+        <div class="facts">
+          <div><b>30%</b><span>股息被美國預扣</span></div>
+          <div><b>0%</b><span>美國對價差不課稅</span></div>
+          <div><b>100 萬</b><span>台灣海外所得申報門檻</span></div>
+          <div><b>6 萬美元</b><span>美國遺產稅免稅額</span></div>
+        </div>
+      </div>
+      <aside class="clock" aria-live="polite">
+        <h3>美股現在開盤嗎</h3>
+        <div class="now" id="nyTime">--:--</div>
+        <div class="state"><span class="dot" id="dot"></span><span id="state">計算中</span></div>
+        <dl>
+          <dt>紐約日期</dt><dd id="nyDate">-</dd>
+          <dt>目前制度</dt><dd id="dst">-</dd>
+          <dt>台灣時間正規盤</dt><dd id="twOpen">-</dd>
+          <dt>台灣時間盤前</dt><dd id="twPre">-</dd>
+          <dt>台灣時間盤後</dt><dd id="twAfter">-</dd>
+        </dl>
+        <small style="color:#a8c3b5">依你裝置的時鐘即時換算，不含美國國定假日休市。</small>
+      </aside>
+    </div>
+
+    <div class="journey" id="journey" aria-label="資金流程圖"></div>
+  </div>
+</section>
+
+<section class="band" id="route">
+  <div class="wrap">
+    <div class="kicker">從零開始</div>
+    <h2>九個步驟，照順序做就不會亂</h2>
+    <div class="route">
+      <div><b>先準備緊急預備金</b><span>留 6 個月生活費在台幣帳戶，投資只用三五年內不會動到的閒錢。</span></div>
+      <div><b>決定管道</b><span>每月小額定期定額選複委託；單筆大額、交易頻繁再考慮海外券商。</span></div>
+      <div><b>開戶</b><span>證券戶加外幣交割戶；海外券商要上傳護照並填 W-8BEN。</span></div>
+      <div><b>入金</b><span>台幣換美元存入交割戶，或從銀行電匯到海外券商。</span></div>
+      <div><b>選第一檔標的</b><span>先從一檔大盤 ETF 開始，熟悉後再加個股。</span></div>
+      <div><b>下單</b><span>用限價單，或設定每月固定日期自動扣款買進。</span></div>
+      <div><b>持有與領息</b><span>股息自動入帳，扣掉 30% 後實領 70%。每年檢查一次配置。</span></div>
+      <div><b>每年 5 月報稅</b><span>當年海外所得達 100 萬元，要計入最低稅負制申報。</span></div>
+      <div><b>賣出與匯回</b><span>需要用錢或再平衡時賣出，T+1 交割後匯回台灣外幣帳戶。</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="channel">
+  <div class="wrap">
+    <div class="kicker">第一個決定</div>
+    <h2>三種管道：小額選複委託，大額選海外券商</h2>
+    <div class="tbl">
+      <table class="stack">
+        <thead><tr><th>比較項目</th><th>複委託（台灣券商）</th><th>海外券商（Firstrade、IBKR）</th><th>台股掛牌的美股 ETF</th></tr></thead>
+        <tbody>
+          <tr><td><b>怎麼運作</b></td><td>台灣券商幫你委託美國券商成交</td><td>自己在美國券商開戶，錢匯過去</td><td>在台股帳戶買追蹤美股指數的 ETF，例如 00646（標普 500）、00662（那斯達克 100）</td></tr>
+          <tr><td><b>手續費</b></td><td>約 0.1%～0.25%，常有最低收費，各家優惠差很多</td><td class="good">多為零佣金或極低</td><td>台股手續費加 0.1% 證交稅</td></tr>
+          <tr><td><b>內扣費用</b></td><td>買美國 ETF，VOO 約 0.03%</td><td>同左</td><td class="bad">較高，多在 0.3%～0.6%</td></tr>
+          <tr><td><b>定期定額</b></td><td class="good">多數有，約新台幣 1,000～3,000 元起</td><td>部分可以，彈性較低</td><td class="good">有，台股券商都能設定</td></tr>
+          <tr><td><b>入金</b></td><td>銀行外幣戶直接扣款，方便</td><td>跨國電匯，台灣端約 NT$300～800，另有中間行費用約 15～25 美元</td><td>台幣直接扣款</td></tr>
+          <tr><td><b>介面與客服</b></td><td class="good">全中文</td><td>Firstrade 有中文；IBKR 較專業複雜</td><td class="good">全中文</td></tr>
+          <tr><td><b>繼承</b></td><td>在台灣辦理，相對簡單</td><td class="bad">手續繁瑣，可能需美國遺產稅清稅證明</td><td class="good">與一般台股相同</td></tr>
+          <tr><td><b>美國遺產稅</b></td><td>屬美國資產，理論上適用</td><td>屬美國資產，適用</td><td class="good">不適用</td></tr>
+          <tr><td><b>適合誰</b></td><td>新手、每月小額投入</td><td>資金多、交易頻繁、想買愛爾蘭註冊 ETF</td><td>完全不想碰外幣的人</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">海外券商有美國 SIPC 保障，最高 50 萬美元（其中現金 25 萬），保障的是券商倒閉，不保障投資虧損。下方「試算」區可以輸入你的金額，算出哪一種管道比較省。</p>
+  </div>
+</section>
+
+<section class="band" id="open">
+  <div class="wrap">
+    <div class="kicker">開戶與 App</div>
+    <h2>開戶大多線上完成，幾天內就能下單</h2>
+    <div class="cols">
+      <div class="box em">
+        <h3>複委託：用你原本的台股券商</h3>
+        <p>常見選擇：永豐金證券「大戶投」、國泰證券、富邦證券、元大證券、玉山證券、凱基證券、台新證券。</p>
+        <ol>
+          <li>已有台股證券戶，在 App 內線上申請「複委託」</li>
+          <li>同時開配合銀行的<b>美元外幣交割帳戶</b></li>
+          <li>簽風險預告書，線上簽署 W-8BEN（券商協助）</li>
+          <li>台幣換美元存入交割戶，或選台幣扣款</li>
+          <li>開始下單，或設定定期定額</li>
+        </ol>
+        <p class="note">選券商要比：手續費與最低收費、定期定額門檻、能否買碎股、換匯匯差、App 好不好用。</p>
+      </div>
+      <div class="box">
+        <h3>海外券商：自己到美國開戶</h3>
+        <p><b>Firstrade 第一證券</b>：中文介面、零佣金、無開戶門檻，台灣人最常用。<br>
+        <b>Interactive Brokers 盈透</b>：費用極低、商品最多，可買愛爾蘭註冊 ETF。<br>
+        <b>Charles Schwab 嘉信國際帳戶</b>：門檻較高，約 2.5 萬美元起。</p>
+        <ol>
+          <li>線上填資料，上傳護照與英文地址證明（英文帳單或英文戶籍謄本）</li>
+          <li>填 <b>W-8BEN</b>：聲明你不是美國人，價差就不會被美國扣稅；約 3 年要更新</li>
+          <li>等待審核，通常數個工作天</li>
+          <li>到銀行臨櫃或網銀電匯美元，填 SWIFT 代碼、收款帳號，備註你的券商帳號</li>
+          <li>入帳後開始下單</li>
+        </ol>
+      </div>
+    </div>
+    <h3>匯款規定</h3>
+    <ul>
+      <li>單筆結匯達新台幣 50 萬元，需要填寫外匯收支申報書。</li>
+      <li>個人每年結購外匯累計上限為 500 萬美元。</li>
+      <li>匯款要用<b>本人名下</b>帳戶，海外券商通常不接受第三方匯款。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band pinkband" id="picks">
+  <div class="wrap">
+    <div class="kicker">標的類型</div>
+    <h2>核心放大盤 ETF，個股只當衛星</h2>
+    <p>以下是常見類別的舉例說明，不是推薦。代號旁的費用率為大約數字，以發行商網站為準。</p>
+    <div class="cols">
+      <div class="box">
+        <h3>大盤指數 ETF：新手最常見的起點</h3>
+        <div class="tbl"><table>
+          <thead><tr><th>代號</th><th>追蹤</th><th>特色</th></tr></thead>
+          <tbody>
+          <tr><td class="tk">VOO／IVV</td><td>標普 500</td><td>美國前 500 大企業，費用率約 0.03%</td></tr>
+          <tr><td class="tk">SPY</td><td>標普 500</td><td>成交量最大，費用率約 0.09%</td></tr>
+          <tr><td class="tk">VTI</td><td>美國全市場</td><td>約 3,500 檔以上，更分散</td></tr>
+          <tr><td class="tk">VT</td><td>全世界股市</td><td>一檔買全球</td></tr>
+          <tr><td class="tk">QQQ／QQQM</td><td>那斯達克 100</td><td>科技股為主，成長高、波動也大；QQQM 費用較低</td></tr>
+          </tbody></table></div>
+      </div>
+      <div class="box">
+        <h3>股息類</h3>
+        <div class="tbl"><table>
+          <thead><tr><th>代號</th><th>特色</th></tr></thead>
+          <tbody>
+          <tr><td class="tk">SCHD</td><td>股息成長型，挑財務穩健、持續配息的公司</td></tr>
+          <tr><td class="tk">VYM</td><td>高股息，持股分散</td></tr>
+          <tr><td class="tk">DGRO</td><td>股息成長，殖利率較低但成長較好</td></tr>
+          <tr><td class="tk">JEPI／JEPQ</td><td>賣買權收權利金，月配高，但上漲潛力受限</td></tr>
+          </tbody></table></div>
+        <p class="note">台灣人領股息要先被扣 30%，價差卻不課稅，所以從稅務角度，成長型、低配息標的通常比高股息更有效率。</p>
+      </div>
+      <div class="box">
+        <h3>債券與現金類</h3>
+        <div class="tbl"><table>
+          <thead><tr><th>代號</th><th>特色</th></tr></thead>
+          <tbody>
+          <tr><td class="tk">BND</td><td>美國整體投資級債券</td></tr>
+          <tr><td class="tk">TLT</td><td>20 年以上長天期公債，對利率非常敏感</td></tr>
+          <tr><td class="tk">SGOV／BIL</td><td>超短期國庫券，近似美元定存</td></tr>
+          </tbody></table></div>
+      </div>
+      <div class="box">
+        <h3>個股與新手先別碰的</h3>
+        <p><b>常見大型股：</b>Apple（AAPL）、Microsoft（MSFT）、Nvidia（NVDA）、Alphabet（GOOGL）、Amazon（AMZN）、Meta（META）、Tesla（TSLA）、波克夏（BRK.B）、台積電 ADR（TSM）。</p>
+        <p><b class="bad">先別碰：</b>槓桿 ETF（TQQQ、SOXL 等，長期持有有耗損，大跌時可能腰斬好幾次）、選擇權、融資、放空。</p>
+      </div>
+    </div>
+    <h3>核心加衛星配置示意</h3>
+    <div class="split" role="img" aria-label="核心 78%，衛星 22%"><div class="a">核心：大盤 ETF 約 70～80%</div><div class="b">衛星 20～30%</div></div>
+    <p class="note">衛星部分放個股或主題 ETF，就算看錯也傷不到整體。</p>
+  </div>
+</section>
+
+<section class="band" id="data">
+  <div class="wrap">
+    <div class="kicker">數據怎麼看</div>
+    <h2>ETF 看費用與規模，個股看現金流與估值</h2>
+    <div class="cols">
+      <div>
+        <h3>選 ETF</h3>
+        <div class="tbl"><table class="stack">
+          <thead><tr><th>指標</th><th>意義</th><th>參考標準</th></tr></thead>
+          <tbody>
+          <tr><td><b>費用率</b></td><td>每年內扣的管理費</td><td>指數型最好低於 0.2%</td></tr>
+          <tr><td><b>規模（AUM）</b></td><td>基金總資產</td><td>超過 10 億美元較不易下市</td></tr>
+          <tr><td><b>成交量與價差</b></td><td>流動性</td><td>量大、買賣價差小</td></tr>
+          <tr><td><b>前十大持股</b></td><td>實際買到什麼</td><td>是否過度集中</td></tr>
+          <tr><td><b>殖利率</b></td><td>年配息除以股價</td><td>不是越高越好，看能否持續</td></tr>
+          <tr><td><b>成立時間</b></td><td>經歷過幾次空頭</td><td>最好超過 10 年</td></tr>
+          </tbody></table></div>
+      </div>
+      <div>
+        <h3>選個股</h3>
+        <div class="tbl"><table class="stack">
+          <thead><tr><th>類別</th><th>指標</th><th>怎麼解讀</th></tr></thead>
+          <tbody>
+          <tr><td><b>獲利</b></td><td>EPS、營收成長率</td><td>是否穩定成長</td></tr>
+          <tr><td><b>估值</b></td><td>本益比、預估本益比、PEG</td><td>和同業與自己歷史比；PEG 小於 1 相對便宜</td></tr>
+          <tr><td><b>體質</b></td><td>毛利率、營業利益率、ROE</td><td>毛利高代表有護城河；ROE 長期超過 15% 不錯</td></tr>
+          <tr><td><b>現金</b></td><td>自由現金流</td><td>真的賺到現金，比 EPS 更難作假</td></tr>
+          <tr><td><b>風險</b></td><td>負債比、流動比</td><td>負債太高怕升息</td></tr>
+          <tr><td><b>股息</b></td><td>配息率、連續加息年數</td><td>配息率超過 80% 要留意能否持續</td></tr>
+          </tbody></table></div>
+      </div>
+    </div>
+    <div class="cols">
+      <div class="box">
+        <h3>總體經濟：影響整個市場</h3>
+        <ul>
+          <li><b>聯準會利率決策</b>：一年 8 次，降息通常有利股市</li>
+          <li><b>CPI 通膨數據</b>與<b>非農就業報告</b>（每月第一個週五）</li>
+          <li><b>美國 10 年期公債殖利率</b>：上升時成長股常受壓</li>
+          <li><b>VIX 恐慌指數</b>：超過 30 代表市場恐慌</li>
+          <li><b>財報季</b>：1、4、7、10 月中下旬開始，個股常大漲大跌</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>免費查資料的網站</h3>
+        <ul>
+          <li><a href="https://finance.yahoo.com" target="_blank" rel="noopener">Yahoo Finance</a>：報價、財報、配息紀錄</li>
+          <li><a href="https://finviz.com" target="_blank" rel="noopener">Finviz</a>：選股器與市場熱力圖</li>
+          <li><a href="https://www.tradingview.com" target="_blank" rel="noopener">TradingView</a>：技術線圖</li>
+          <li><a href="https://www.morningstar.com" target="_blank" rel="noopener">Morningstar</a>：ETF 評等與費用</li>
+          <li><a href="https://stockanalysis.com" target="_blank" rel="noopener">StockAnalysis</a>：財報整理清楚</li>
+          <li><a href="https://www.sec.gov/edgar/search/" target="_blank" rel="noopener">SEC EDGAR</a>：美國官方財報原文</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band dark" id="trade">
+  <div class="wrap">
+    <div class="kicker">怎麼交易</div>
+    <h2>台灣晚上交易，一律先用限價單</h2>
+    <div class="cols">
+      <div>
+        <h3>交易時間（台灣時間）</h3>
+        <div class="tbl"><table>
+          <thead><tr><th>時段</th><th>夏令時間</th><th>冬令時間</th></tr></thead>
+          <tbody>
+          <tr><td><b>正規盤</b></td><td>21:30～04:00</td><td>22:30～05:00</td></tr>
+          <tr><td>盤前</td><td>16:00～21:30</td><td>17:00～22:30</td></tr>
+          <tr><td>盤後</td><td>04:00～08:00</td><td>05:00～09:00</td></tr>
+          </tbody></table></div>
+        <p class="note">夏令時間為 3 月第二個週日到 11 月第一個週日。盤前盤後成交量少、價差大，新手盡量在正規盤交易。</p>
+        <h3>和台股不一樣的地方</h3>
+        <ul>
+          <li><b>沒有漲跌幅限制</b>，一天漲跌 30% 以上都可能（全市場有熔斷機制）</li>
+          <li><b>1 股就能買</b>，很多券商支援碎股，例如用 10 美元買 0.02 股</li>
+          <li><b>T+1 交割</b>，成交後隔一個營業日交割</li>
+          <li>股票代號是英文字母，例如 AAPL、VOO</li>
+        </ul>
+      </div>
+      <div>
+        <h3>下單方式</h3>
+        <div class="tbl"><table class="stack">
+          <thead><tr><th>委託方式</th><th>用途</th></tr></thead>
+          <tbody>
+          <tr><td><b>限價單</b></td><td>指定價格，新手建議一律用這個</td></tr>
+          <tr><td><b>市價單</b></td><td>立刻成交，劇烈波動時可能用很差的價格成交</td></tr>
+          <tr><td><b>停損單</b></td><td>跌到某價格自動賣出</td></tr>
+          <tr><td><b>移動停損</b></td><td>停損價跟著股價上移，保護獲利</td></tr>
+          <tr><td><b>當日有效／取消前有效</b></td><td>委託單的有效期間（Day／GTC）</td></tr>
+          </tbody></table></div>
+        <h3>實際下單範例</h3>
+        <ol>
+          <li>打開 App，搜尋代號「VOO」</li>
+          <li>選「買進」，委託方式選「限價」</li>
+          <li>輸入價格與股數（或金額）</li>
+          <li>確認手續費後送出</li>
+          <li>成交後在「庫存」看得到持股</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band pinkband" id="dividend">
+  <div class="wrap">
+    <div class="kicker">怎麼領息</div>
+    <h2>除息日前持有就有股息，入帳時已先扣 30%</h2>
+    <div class="tl">
+      <div><b>宣告日</b><span>公司公布配息金額與日期</span></div>
+      <div><b>除息日</b><span>前一個交易日收盤前要持有</span></div>
+      <div><b>登記日</b><span>確認股東名單</span></div>
+      <div><b>發放日</b><span>股息自動匯入帳戶</span></div>
+    </div>
+    <div class="cols">
+      <div>
+        <ul>
+          <li>多數美股與 ETF 是<b>季配</b>（VOO、SCHD），也有月配（JEPI）。</li>
+          <li>配 100 美元，實際入帳約 70 美元，被扣的 30% 不用另外申報美國稅。</li>
+          <li><b>股息再投入（DRIP）</b>：海外券商通常能設定股息自動買回同一檔；複委託要看券商。</li>
+          <li>海外股利不扣二代健保補充保費。</li>
+        </ul>
+      </div>
+      <div class="out" style="border-color:var(--pinkink);background:var(--bg);color:var(--ink)">
+        <h3 style="margin-top:0">股息實領試算</h3>
+        <div class="fields">
+          <label for="v_amt">持有市值（美元）<input id="v_amt" type="number" inputmode="decimal" min="0" value="10000"></label>
+          <label for="v_y">殖利率（%）<input id="v_y" type="number" inputmode="decimal" min="0" step="0.1" value="3.5"></label>
+        </div>
+        <div class="big" id="v_out">-</div>
+        <p id="v_det"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="tax">
+  <div class="wrap">
+    <div class="kicker">稅務</div>
+    <h2>一般上班族幾乎不用多繳稅，但遺產稅一定要知道</h2>
+    <div class="cols3">
+      <div class="box em">
+        <h3>美國那邊</h3>
+        <p><b>股息</b>：預扣 30%，直接扣掉，不用另外申報。<br><b>價差</b>：0%，前提是填好 W-8BEN。</p>
+        <p class="note">台美避免雙重課稅的立法已在美國國會推動，生效後股息預扣率可望降低；就目前所知尚未正式生效，請留意新聞。</p>
+      </div>
+      <div class="box em">
+        <h3>台灣這邊：最低稅負制</h3>
+        <ol>
+          <li>美股已實現價差加股息，都算「海外所得」，複委託也一樣。</li>
+          <li>全年海外所得<b>未滿 100 萬元</b>：不用計入。</li>
+          <li>達 100 萬元：併入「基本所得額」。</li>
+          <li>基本所得額<b>扣除 750 萬元</b>免稅額（財政部每年公告）後乘以 20%，和一般所得稅比較，多的部分才補繳。</li>
+          <li>美國已扣的股息稅可在限額內扣抵。</li>
+        </ol>
+      </div>
+      <div class="box" style="border-color:#c0123a">
+        <h3>美國遺產稅：最容易被忽略</h3>
+        <p>非美國人持有美股與美國註冊 ETF，<b>免稅額只有 6 萬美元</b>，超過部分最高課 <b>40%</b>，和用哪一家券商無關。</p>
+        <ul>
+          <li>金額大時可改買<b>愛爾蘭註冊 ETF</b>（如 CSPX、VWRA），不算美國資產，股息預扣也只有 15%</li>
+          <li>讓家人知道帳戶存在與資料位置</li>
+          <li>金額龐大時諮詢會計師或律師</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>最低稅負試算</h3>
+    <div class="calc">
+      <div class="fields">
+        <label for="t_os">全年海外所得（元）<input id="t_os" type="number" inputmode="numeric" min="0" value="1200000"></label>
+        <label for="t_net">綜合所得淨額（元）<input id="t_net" type="number" inputmode="numeric" min="0" value="800000"></label>
+        <label for="t_tax">一般所得稅應納稅額（元）<input id="t_tax" type="number" inputmode="numeric" min="0" value="40000"></label>
+        <label for="t_other">其他基本所得額項目（元）<input id="t_other" type="number" inputmode="numeric" min="0" value="0"></label>
+        <label for="t_ex">免稅額（元）<input id="t_ex" type="number" inputmode="numeric" min="0" value="7500000"></label>
+      </div>
+      <div class="out">
+        <p>需要補繳的最低稅負</p>
+        <div class="big" id="t_out">-</div>
+        <p id="t_det"></p>
+        <p class="note">粗估，未計美國已扣稅額的扣抵。「其他項目」指特定保險給付、私募基金受益憑證交易所得、非現金捐贈等。</p>
+      </div>
+    </div>
+
+    <h3>美國遺產稅粗估</h3>
+    <div class="calc">
+      <div class="fields">
+        <label for="e_usd">持有美國資產（美元）<input id="e_usd" type="number" inputmode="numeric" min="0" value="200000"></label>
+        <label for="e_fx">美元兌台幣匯率<input id="e_fx" type="number" inputmode="decimal" min="1" step="0.1" value="32"></label>
+      </div>
+      <div class="out">
+        <p>可能被課的美國遺產稅</p>
+        <div class="big" id="e_out">-</div>
+        <p id="e_det"></p>
+        <p class="note">依美國聯邦遺產稅累進稅率表扣除非居民 13,000 美元稅額抵減（等同 6 萬美元免稅）粗估，未計可扣除項目。</p>
+      </div>
+    </div>
+    <p class="note">另外：在台股買 00646 這類台股掛牌美股 ETF，賣出只有 0.1% 證交稅，沒有美國遺產稅問題，但配息中的海外收益仍可能屬海外所得。</p>
+  </div>
+</section>
+
+<section class="band alt" id="sell">
+  <div class="wrap">
+    <div class="kicker">賣出與出金</div>
+    <h2>賣出後 T+1 拿到美元，不急就先留在美元帳戶</h2>
+    <div class="cols">
+      <div class="box">
+        <h3>複委託</h3>
+        <p>App 選「賣出」，用限價單送出。賣出的錢自動回到你的外幣交割戶，要不要換回台幣自己決定。</p>
+      </div>
+      <div class="box">
+        <h3>海外券商</h3>
+        <p>賣出交割後，在券商網站申請「出金（Withdraw）」，電匯回台灣<b>本人的外幣帳戶</b>，銀行會收取入帳手續費。</p>
+      </div>
+    </div>
+    <ul style="margin-top:18px">
+      <li>不急著用錢，可以留在美元帳戶等匯率較好再換，或繼續投資，避免來回換匯損失。</li>
+      <li>想讓每年海外所得不超過 100 萬元，可以<b>分年實現獲利</b>。</li>
+      <li>賣出前先記下買進成本，報稅時要算價差。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="tips">
+  <div class="wrap">
+    <div class="kicker">投資技巧</div>
+    <h2>賺錢靠紀律與低成本，虧錢多半因為恐慌賣出</h2>
+    <div class="dodont">
+      <div class="y">
+        <h3>建議做</h3>
+        <ol>
+          <li><b>核心加衛星</b>：70～80% 大盤 ETF，20～30% 個股或主題。</li>
+          <li><b>定期定額</b>：每月固定投入，不猜高低點。</li>
+          <li><b>大跌時照規則加碼</b>：事先寫好，例如大盤跌 20% 就加碼一倍。</li>
+          <li><b>每年再平衡一次</b>：股債比例偏離目標超過 5% 時調回來。</li>
+          <li><b>重視費用率</b>：0.03% 和 1% 的差距，30 年後會差到總資產兩成以上。</li>
+          <li><b>接受匯率風險</b>：台幣升值會吃掉部分報酬，長期會互相抵消。</li>
+          <li><b>記帳</b>：每筆買賣成本都記下來，報稅與檢討都用得到。</li>
+        </ol>
+      </div>
+      <div class="n">
+        <h3>避免做</h3>
+        <ol>
+          <li>聽明牌、追高熱門股。</li>
+          <li>新手就用槓桿、融資、選擇權。</li>
+          <li>一次把所有錢投進去，卻沒有長期持有的準備。</li>
+          <li>短期下跌就恐慌賣出。</li>
+          <li>只看殖利率選股：高配息常是股價下跌造成，還要被扣 30%。</li>
+          <li>忽略美國遺產稅，帳戶變大後一定要處理。</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="calc">
+  <div class="wrap">
+    <div class="kicker">試算</div>
+    <h2>輸入你的金額，看管道成本與長期成果</h2>
+    <p class="note">預設值為範例，請改成你券商公告的費率與實際匯率。你輸入的數字只存在這台裝置的瀏覽器裡。</p>
+
+    <h3>複委託和海外券商，一年手續費差多少</h3>
+    <div class="calc">
+      <div class="fields">
+        <label for="f_amt">每月投入（新台幣）<input id="f_amt" type="number" inputmode="numeric" min="0" value="10000"></label>
+        <label for="f_n">每月下單筆數<input id="f_n" type="number" inputmode="numeric" min="1" value="1"></label>
+        <label for="f_rate">複委託費率（%）<input id="f_rate" type="number" inputmode="decimal" min="0" step="0.01" value="0.1"></label>
+        <label for="f_min">複委託每筆最低（美元）<input id="f_min" type="number" inputmode="decimal" min="0" step="0.1" value="1"></label>
+        <label for="f_wire">海外券商每次匯款總成本（新台幣）<input id="f_wire" type="number" inputmode="numeric" min="0" value="1100"></label>
+        <label for="f_wires">每年匯款次數<input id="f_wires" type="number" inputmode="numeric" min="0" value="2"></label>
+        <label for="f_ib">海外券商每筆佣金（美元）<input id="f_ib" type="number" inputmode="decimal" min="0" step="0.1" value="0"></label>
+        <label for="f_fx">美元兌台幣匯率<input id="f_fx" type="number" inputmode="decimal" min="1" step="0.1" value="32"></label>
+      </div>
+      <div class="out">
+        <p>一年下來比較省的是</p>
+        <div class="big" id="f_out">-</div>
+        <div id="f_bars"></div>
+        <p id="f_det"></p>
+      </div>
+    </div>
+
+    <h3>定期定額長期會變多少</h3>
+    <div class="calc">
+      <div class="fields">
+        <label for="d_m">每月投入（新台幣）<input id="d_m" type="number" inputmode="numeric" min="0" value="10000"></label>
+        <label for="d_y">投資年數<input id="d_y" type="number" inputmode="numeric" min="1" max="60" value="20"></label>
+        <label for="d_r">假設年化報酬（%）<input id="d_r" type="number" inputmode="decimal" step="0.5" value="7"></label>
+      </div>
+      <div class="out">
+        <p>期末資產估計</p>
+        <div class="big" id="d_out">-</div>
+        <p id="d_det"></p>
+        <div id="d_bars"></div>
+        <p class="note">報酬率是假設值，實際市場有好有壞，過去績效不代表未來。未計稅費與匯率變化。</p>
+      </div>
+    </div>
+    <div class="row"><button type="button" id="reset">把所有試算恢復預設值</button></div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p>本頁內容為一般投資知識整理，不構成任何買賣建議，也不是針對個人的財務規劃。投資有風險，可能損失本金。手續費、匯款費用、稅率與法規以券商、銀行、財政部與美國國稅局最新公告為準。資料整理於 2026 年 12 月。</p>
+  </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('zh-TW');
+const fmt2=n=>(Math.round(n*100)/100).toLocaleString('zh-TW',{maximumFractionDigits:2});
+
+/* journey picture */
+const J=[
+ {t:'新台幣',s:'銀行台幣帳戶',ic:'<rect x="10" y="10" width="60" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="40" cy="24" r="8" fill="none" stroke="currentColor" stroke-width="3"/>'},
+ {t:'換成美元',s:'外幣帳戶，留意匯差',ic:'<path d="M10 16h50l-10-8M70 32H20l10 8" fill="none" stroke="currentColor" stroke-width="3"/>'},
+ {t:'證券帳戶',s:'複委託或海外券商',ic:'<path d="M12 40V18l28-12 28 12v22M20 40V22M34 40V22M48 40V22M62 40V22M8 42h64" fill="none" stroke="currentColor" stroke-width="3"/>'},
+ {t:'買進',s:'ETF 或個股，用限價單',ic:'<path d="M8 38l16-12 12 8 18-20 14 0M68 14v12" fill="none" stroke="currentColor" stroke-width="3"/>'},
+ {t:'領股息',s:'先扣 30%，實領 70%',c:'p',ic:'<rect x="8" y="14" width="44" height="20" fill="#0b0b0b"/><rect x="52" y="14" width="20" height="20" fill="none" stroke="#0b0b0b" stroke-width="3"/>'},
+ {t:'賣出',s:'T+1 交割，美國不課價差稅',ic:'<path d="M8 12l16 12 12-6 18 18h14M68 36V26" fill="none" stroke="currentColor" stroke-width="3"/>'},
+ {t:'匯回台灣',s:'海外所得達 100 萬要申報',c:'k',ic:'<path d="M70 24H14M26 12L12 24l14 12" fill="none" stroke="currentColor" stroke-width="3"/>'}
+];
+$('journey').innerHTML=J.map((j,i)=>`<div class="step ${j.c||''}"><span class="n">${i+1}</span><b>${j.t}</b><span>${j.s}</span><svg viewBox="0 0 80 48" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${j.ic}</svg></div>`).join('');
+
+/* market clock */
+const pad=n=>String(n).padStart(2,'0');
+const hm=m=>{m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
+function tick(){
+  const now=new Date();
+  const f=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+  const p={};for(const x of f.formatToParts(now))p[x.type]=x.value;
+  const h=+p.hour%24,mi=+p.minute;
+  const nyUTC=Date.UTC(+p.year,+p.month-1,+p.day,h,mi);
+  const off=Math.round((nyUTC-now.getTime())/3600000);
+  const tw=8-off;
+  const m=h*60+mi, wk=p.weekday;
+  const wkzh={Mon:'週一',Tue:'週二',Wed:'週三',Thu:'週四',Fri:'週五',Sat:'週六',Sun:'週日'}[wk]||'';
+  let st='休市',cls='';
+  if(wk==='Sat'||wk==='Sun'){st='休市（週末）'}
+  else if(m>=570&&m<960){st='正規盤交易中';cls='on'}
+  else if(m>=240&&m<570){st='盤前交易';cls='pre'}
+  else if(m>=960&&m<1200){st='盤後交易';cls='pre'}
+  $('nyTime').textContent=pad(h)+':'+pad(mi);
+  $('nyDate').textContent=`${p.year}/${p.month}/${p.day} ${wkzh}`;
+  $('state').textContent=st;
+  $('dot').className='dot '+cls;
+  $('dst').textContent=off===-4?'夏令時間（比台灣慢 12 小時）':'冬令時間（比台灣慢 13 小時）';
+  $('twOpen').textContent=hm(570+tw*60)+'～'+hm(960+tw*60);
+  $('twPre').textContent=hm(240+tw*60)+'～'+hm(570+tw*60);
+  $('twAfter').textContent=hm(960+tw*60)+'～'+hm(1200+tw*60);
+}
+tick();setInterval(tick,20000);
+
+/* saved inputs */
+const KEY='usguide.v1';
+const ids=[...document.querySelectorAll('input')].map(i=>i.id);
+const defaults={};ids.forEach(id=>defaults[id]=$(id).value);
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in s)if($(k))$(k).value=s[k]}catch(e){}
+function save(){try{const o={};ids.forEach(id=>o[id]=$(id).value);localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+const v=id=>{const n=parseFloat($(id).value);return isFinite(n)?n:0};
+
+function bar(label,val,max,txt,c){const w=max>0?Math.max(1,val/max*100):0;return `<div class="bar"><span>${label}</span><div class="t"><i class="${c||''}" style="width:${w}%"></i></div><em>${txt}</em></div>`}
+
+function calcDiv(){
+  const g=v('v_amt')*v('v_y')/100,w=g*0.3,n=g-w;
+  $('v_out').textContent='每年實領約 '+fmt2(n)+' 美元';
+  $('v_det').textContent=`稅前股息 ${fmt2(g)} 美元，美國預扣 30% 為 ${fmt2(w)} 美元；平均每月約 ${fmt2(n/12)} 美元。`;
+}
+function calcTax(){
+  const os=v('t_os'),inc=os>=1000000?os:0;
+  const basic=v('t_net')+inc+v('t_other');
+  const bt=Math.max(0,(basic-v('t_ex'))*0.2);
+  const add=Math.max(0,bt-v('t_tax'));
+  $('t_out').textContent=fmt(add)+' 元';
+  $('t_det').textContent=os<1000000
+    ? `海外所得未滿 100 萬元，不用計入基本所得額。基本所得額為 ${fmt(basic)} 元，基本稅額 ${fmt(bt)} 元。`
+    : `海外所得達 100 萬元，計入後基本所得額為 ${fmt(basic)} 元；扣除免稅額後乘以 20%，基本稅額為 ${fmt(bt)} 元，與一般所得稅 ${fmt(v('t_tax'))} 元比較，差額 ${fmt(add)} 元需補繳。`;
+}
+const SCH=[[0,0,.18],[1e4,1800,.20],[2e4,3800,.22],[4e4,8200,.24],[6e4,13000,.26],[8e4,18200,.28],[1e5,23800,.30],[15e4,38800,.32],[25e4,70800,.34],[5e5,155800,.37],[75e4,248300,.39],[1e6,345800,.40]];
+function calcEst(){
+  const a=Math.max(0,v('e_usd'));let r=SCH[0];for(const s of SCH)if(a>=s[0])r=s;
+  const tent=r[1]+(a-r[0])*r[2],tax=Math.max(0,tent-13000);
+  $('e_out').textContent=fmt(tax)+' 美元';
+  $('e_det').textContent=tax>0?`約新台幣 ${fmt(tax*v('e_fx'))} 元，占資產約 ${(tax/a*100).toFixed(1)}%。`:'在 6 萬美元免稅額以內，不用繳美國遺產稅。';
+}
+function calcFee(){
+  const fx=v('f_fx')||32,n=Math.max(1,v('f_n')),per=v('f_amt')/n/fx;
+  const sub=12*n*Math.max(per*v('f_rate')/100,v('f_min'))*fx;
+  const ovs=v('f_wires')*v('f_wire')+12*n*v('f_ib')*fx;
+  const yr=v('f_amt')*12,mx=Math.max(sub,ovs);
+  $('f_out').textContent=Math.abs(sub-ovs)<1?'兩者差不多':(sub<ovs?'複委託':'海外券商')+'，省 '+fmt(Math.abs(sub-ovs))+' 元';
+  $('f_bars').innerHTML=bar('複委託',sub,mx,fmt(sub)+' 元')+bar('海外券商',ovs,mx,fmt(ovs)+' 元','p');
+  $('f_det').textContent=yr>0?`一年投入 ${fmt(yr)} 元；成本占比：複委託 ${(sub/yr*100).toFixed(2)}%，海外券商 ${(ovs/yr*100).toFixed(2)}%。只計買進，未計賣出與換匯匯差。`:'';
+}
+function calcDca(){
+  const m=v('d_m'),y=Math.min(60,Math.max(1,Math.round(v('d_y')))),i=v('d_r')/100/12;
+  const fv=k=>i===0?m*k:m*((1+i)**k-1)/i*(1+i);
+  const end=fv(y*12),inv=m*y*12;
+  $('d_out').textContent='約 '+fmt(end)+' 元';
+  $('d_det').textContent=`投入本金 ${fmt(inv)} 元，複利增加 ${fmt(end-inv)} 元。`;
+  const step=y<=10?1:y<=30?5:10,pts=[];
+  for(let k=step;k<y;k+=step)pts.push(k);pts.push(y);
+  $('d_bars').innerHTML=pts.map(k=>bar('第 '+k+' 年',fv(k*12),end,fmt(fv(k*12)/10000)+' 萬')).join('');
+}
+function all(){calcDiv();calcTax();calcEst();calcFee();calcDca()}
+document.addEventListener('input',e=>{if(e.target.tagName==='INPUT'){all();save()}});
+$('reset').addEventListener('click',()=>{ids.forEach(id=>$(id).value=defaults[id]);all();save()});
+all();
+}
+</script>
+</body>
+</html>
