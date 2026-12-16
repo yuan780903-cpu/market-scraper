@@ -26,6 +26,12 @@
 <meta property="og:description" content="一本讀懂自己的人生使用手冊——測出你的命盤分數與六大維度，握穩自己的人生方向盤。">
 <meta property="og:url" content="https://lifeguidetw.com">
 <meta property="og:locale" content="zh_TW">
+<meta property="og:image" content="https://lifeguidetw.com/og-share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="人生實用說明書 · 一本讀懂自己的使用手冊">
+<meta name="twitter:image" content="https://lifeguidetw.com/og-share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="人生實用說明書系統 · 你的人生方向盤">
 <meta name="twitter:description" content="一本讀懂自己的人生使用手冊——測出你的命盤分數，測測看你贏過多少人？">
@@ -2950,7 +2956,7 @@ header .zf-badge+.hdver{margin-top:10px}
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
 /* ================= 站台版本（改版只需改這裡） ================= */
 const SITE_VERSION="v2.3.2";
-const SITE_VERSION_DATE="2026.11.30.1";
+const SITE_VERSION_DATE="2026.12.17.1";
 /* ================= 專業化精簡開關（v.30.1）=================
    1＝啟用新版、0＝還原舊樣。哪一項不喜歡，把那一項改成 0 再部署即可，其餘不受影響。
    footer      頁尾兩行版權合併為一行（拿掉 ☯）
@@ -2960,8 +2966,10 @@ const SITE_VERSION_DATE="2026.11.30.1";
    groupSys    命理系統選單分成「專業命書／延伸趣味」兩組
    aiLine      付費頁「AI 分析文本…ChatGPT／Claude」改成「命盤資料匯出」
    compactFloat 手機版音樂鈕縮成圓形圖示、PDF 鈕縮小
-   payFirst    付費頁方案價格移到最上方、範例畫面改成可展開 */
-const ZW_PRO={footer:1,hdVer:1,hdMeta:1,musicHint:1,groupSys:1,aiLine:1,compactFloat:1,payFirst:1};
+   payFirst    付費頁方案價格移到最上方、範例畫面改成可展開
+   payMsg      未付費點付費功能時，提示「選擇方案付款，或輸入萬用碼」（0＝舊文字，只提萬用碼）
+   stat        匿名流程統計（每日各步驟人數；不含姓名、生辰、IP） */
+const ZW_PRO={footer:1,hdVer:1,hdMeta:1,musicHint:1,groupSys:1,aiLine:1,compactFloat:1,payFirst:1,payMsg:1,stat:1};
 (function(){
   const R={footer:'footer',hdVer:'hdver',hdMeta:'hdmeta',musicHint:'musichint',compactFloat:'compact'};
   for(const k in R)if(!ZW_PRO[k])document.documentElement.classList.add('zr-'+R[k]);
@@ -7525,6 +7533,7 @@ const LEGAL_DOCS={
     +'<p>付款交易記錄一般保存約 30 日以供對帳；分潤成交記錄則保存於分潤資料庫以供結算。為防止機器人濫用，系統亦會於短時間內暫存來訪 IP 作為流量限制之用，逾時即自動清除。<b>本站不會將上述資料販售或提供予無關第三方。</b></p>'
     +'<h4>五、Cookie 與本機儲存</h4>'
     +'<p>本站使用瀏覽器 localStorage／sessionStorage 記錄解鎖狀態、同意紀錄與付款流程之暫存資料，以維持服務正常運作。您可透過清除瀏覽器資料移除這些資訊，惟可能導致已解鎖狀態需重新處理。</p>'
+    +'<p><b>匿名流程統計</b>：為了解網站使用情形，本站會統計每日進站、完成排盤、瀏覽方案與付款等步驟的次數及來源類別（例如 LINE、搜尋引擎）。此統計<b>不含姓名、生辰、報告識別碼或 IP</b>，無法辨識個人，亦不使用第三方追蹤工具。</p>'
     +'<h4>六、您的權利</h4>'
     +'<p>您得就本站所保存之個人相關資料，<b>行使查詢、閱覽、更正或請求刪除</b>等權利。因命理與解鎖資料多存於您自己的裝置，您可自行清除；如需就後端訂單資料行使權利，請加 LINE 官方帳號：<a href="https://line.me/R/ti/p/@910imdmw" target="_blank" rel="noopener">@910imdmw</a>（服務時間：平日 08:00–20:00）。</p>'
     +'<h4>七、不提供資料之影響</h4>'
@@ -7722,8 +7731,8 @@ async function runPdfExport(fromFab){
   if(z&&z.classList.contains('locked')){
     const pw=document.getElementById('paywall');
     if(pw){pw.style.display='';pw.scrollIntoView({behavior:'smooth',block:'center'});}
-    const msg=document.getElementById('lcMsg');if(msg){msg.textContent='完整 PDF 專業報告為付費內容，請先輸入萬用碼解鎖。';msg.className='lcmsg err';}
-    if(fromFab)showFabMsg('完整 PDF 報告為付費內容，已為您捲到解鎖區，請先輸入萬用碼解鎖。',true);
+    const msg=document.getElementById('lcMsg');if(msg){msg.textContent=zwPayMsg('完整 PDF 專業報告為付費內容，請先輸入萬用碼解鎖。');msg.className='lcmsg err';}
+    if(fromFab)showFabMsg(zwPayMsg('完整 PDF 報告為付費內容，已為您捲到解鎖區，請先輸入萬用碼解鎖。'),true);
     return;
   }
   // 報告已由排盤流程渲染進 #reportPrint（並掛 body.rp-on）；先確認內容存在
@@ -8081,6 +8090,43 @@ function buildAIText(){
   P("請以白話、具體、溫暖而正向務實的方式逐項說明，並適度引用上方命盤的實際星曜與數據佐證。");
   return L.join("\n");
 }
+/* 付費提示文字（v.12.17）：把舊的「請先輸入萬用碼」換成同時告知可付款 */
+function zwPayMsg(t){return ZW_PRO.payMsg?t.replace('請先輸入萬用碼解鎖。','請選擇方案付款，或輸入萬用碼解鎖。'):t;}
+/* ===== 匿名流程統計（v.12.17）=====
+   只送「步驟」與「來源類別」兩個固定代號，同一次造訪每步只記一次；不送姓名、生辰、報告識別碼，不設 Cookie。
+   站長裝置（記住管理密碼）、超級解鎖裝置、訪客檢視模式、非正式網域一律不計。任何失敗都不影響網站。 */
+function zwStatSrc(){
+  try{
+    const o=sessionStorage.getItem('zw_stat_src');if(o)return o;
+    const q=(new URLSearchParams(location.search).get('utm_source')||'').toLowerCase(),ua=navigator.userAgent;
+    let h='';try{h=document.referrer?new URL(document.referrer).hostname.toLowerCase():'';}catch(e){}
+    const k=q+' '+h;let r='other';
+    if(/threads/.test(k)||/Barcelona/.test(ua))r='threads';
+    else if(/instagram/.test(k)||/Instagram/.test(ua))r='ig';
+    else if(/facebook|fb\.|^fb /.test(k)||/FBAN|FBAV/.test(ua))r='fb';
+    else if(/(^| |\.)line(\.me)?( |$)/.test(k)||/ Line\//i.test(ua))r='line';
+    else if(/google|bing|yahoo|duckduckgo/.test(k))r='search';
+    else if(!q&&(!h||/(^|\.)lifeguidetw\.com$/.test(h)))r='direct';
+    sessionStorage.setItem('zw_stat_src',r);return r;
+  }catch(e){return 'other';}
+}
+function zwStat(step){
+  try{
+    if(!ZW_PRO.stat||!/^(www\.)?lifeguidetw\.com$/.test(location.hostname)||navigator.webdriver)return;
+    if(sessionStorage.getItem('zw_guest_view')==='1'||localStorage.getItem('zw_admin_secret')||localStorage.getItem('zw_lic_super')==='1')return;
+    if(sessionStorage.getItem('zw_st_'+step))return;
+    sessionStorage.setItem('zw_st_'+step,'1');
+    fetch(LC_API.replace(/\/+$/,'')+'/stat/hit?s='+step+'&r='+zwStatSrc(),{method:'POST',keepalive:true,cache:'no-store'}).catch(function(){});
+  }catch(e){}
+}
+function zwStatWatchPay(pw){
+  try{
+    if(!ZW_PRO.stat||!pw||pw.__st||!('IntersectionObserver' in window))return;pw.__st=1;
+    const io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting;})){io.disconnect();zwStat('paywall');}});
+    io.observe(pw);
+  }catch(e){}
+}
+window.addEventListener('load',function(){zwStat('visit');});
 /* 付費功能共用閘門（v.14）：與 PDF 同規格——未解鎖一律導向付款區。
    註：按鈕本身藏在付費區（鎖定時不進 DOM），此閘門是第二道防線（防 console 直呼）。 */
 function _paidGate(featName){
@@ -8088,7 +8134,7 @@ function _paidGate(featName){
   if(z&&z.classList.contains('locked')){
     const pw=document.getElementById('paywall');
     if(pw){pw.style.display='';pw.scrollIntoView({behavior:'smooth',block:'center'});}
-    const msg=document.getElementById('lcMsg');if(msg){msg.textContent=featName+'為付費內容，請先輸入萬用碼解鎖。';msg.className='lcmsg err';}
+    const msg=document.getElementById('lcMsg');if(msg){msg.textContent=zwPayMsg(featName+'為付費內容，請先輸入萬用碼解鎖。');msg.className='lcmsg err';}
     return false;
   }
   return true;
@@ -8711,6 +8757,7 @@ async function lcRefresh(){
   try{zwToolGateSync();}catch(e){}
   if(unlocked)zwEntRefresh();
   const pw=document.getElementById('paywall');if(pw)pw.style.display=unlocked?'none':'';
+  if(pw&&!unlocked)zwStatWatchPay(pw);
   try{const gc=sessionStorage.getItem('zw_gift_code');
     if(gc&&unlocked){sessionStorage.removeItem('zw_gift_code');const gb=document.getElementById('giftBanner');if(gb)gb.innerHTML='';}
     else if(gc){const li=document.getElementById('lcInput'),lm=document.getElementById('lcMsg');if(li&&!li.value){li.value=gc;if(lm){lm.textContent='已為您帶入禮物兌換碼，按「確認」即可開啟完整報告。';lm.className='lcmsg';}}}
@@ -8830,6 +8877,7 @@ function superOpen(){
       <div class="engnav-group">
         <div class="engnav-gt">報表</div>
         <button type="button" class="engnav-item" data-engpanel="engP_report">⑤ KOL 月結報表</button>
+        <button type="button" class="engnav-item" data-engpanel="engP_stat">⑪ 流程統計</button>
       </div>
       <div class="engnav-group">
         <div class="engnav-gt">營運 / 系統</div>
@@ -8898,6 +8946,15 @@ function superOpen(){
       <div id="engKolOut" class="engout"></div>
       <div class="englbl" style="margin-top:12px">KOL 清單 <button class="englink" type="button" onclick="engKolLoad()">重新整理</button></div>
       <div id="engKolList" class="englist"><div class="engempty">點「重新整理」載入所有 KOL 碼。</div></div>
+    </div>
+    </div>
+    <div class="eng-panel" id="engP_stat">
+    <div class="engsec">
+      <div class="englbl">⑪ 流程統計（客人走到哪一步）</div>
+      <div class="engrow" style="font-size:.78rem;color:var(--ink-faint,#888);line-height:1.6">以「造訪次數」計，同一次造訪每步只記一次。不記姓名、生辰或 IP。「付款完成」只算付款後有回到網站的基本版／全套，實收請以綠界後台為準。</div>
+      <div class="engrow"><span class="engk">期間</span><select id="stDays" class="enginp2" onchange="engStatLoad()"><option value="7">近 7 天</option><option value="30" selected>近 30 天</option><option value="90">近 90 天</option></select><button class="englink" type="button" onclick="engStatLoad()">重新整理</button></div>
+      <div id="stOut" class="engout"></div>
+      <div id="stTable" class="englist" style="max-height:none"></div>
     </div>
     </div>
     <div class="eng-panel" id="engP_report">
@@ -9030,6 +9087,7 @@ function engNavShow(pid){
   const gate=document.getElementById('engGate'); if(!gate)return;
   gate.querySelectorAll('.eng-panel').forEach(p=>p.classList.toggle('active',p.id===pid));
   gate.querySelectorAll('.engnav-item').forEach(b=>b.classList.toggle('active',b.getAttribute('data-engpanel')===pid));
+  if(pid==='engP_stat'){try{engStatLoad();}catch(e){}}
   if(pid==='engP_site'){try{engSiteRefresh();}catch(e){}}   // 進入網站開關頁即讀目前狀態
 }
 function engNavInit(){
@@ -10336,7 +10394,7 @@ async function ecStartEcpay(){
     if(j&&j.ok&&j.action&&j.params){
       const f=document.createElement('form');f.method='POST';f.action=j.action;f.style.display='none';
       Object.keys(j.params).forEach(k=>{const i=document.createElement('input');i.type='hidden';i.name=k;i.value=j.params[k];f.appendChild(i);});
-      document.body.appendChild(f);f.submit();
+      zwStat('pay');document.body.appendChild(f);f.submit();
     }else if(msg){msg.textContent='✗ 無法建立付款（'+((j&&(j.msg||j.reason))||'未知')+'），請改用萬用碼或稍後再試。';msg.className='lcmsg err';}
   }catch(e){if(msg){msg.textContent='✗ 無法連線付款伺服器，請稍後再試。';msg.className='lcmsg err';}}
 }
@@ -10496,7 +10554,7 @@ async function ecHandleReturn(){
             return true;
           }
           const kind=pend.product==='basic'?'basic':pend.product==='addon'?'addon':'full';
-          zwGrant(pend.key,kind,pend.items);
+          zwGrant(pend.key,kind,pend.items);if(kind!=='addon')zwStat('paid');
           localStorage.removeItem('zw_ec_pending');clean();
           const rc={o:back,t:Date.now(),n:(pend.form&&pend.form.name)||'',item:ecItemName(kind,pend.items)};ecSaveReceipt(rc);
           lpRestoreAndRender(pend.form);setTimeout(function(){ecShowReceipt(rc,true);if(kind==='addon'){const c=document.querySelector('.lgt-card[data-tool="'+((pend.items||[])[0]||'')+'"]');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});}},1600);return true;
@@ -11240,6 +11298,7 @@ function render(name,gender,sol,lunar,bz,zw,wx,adv,scores,fam,subText){
   window.__ZW={zw,adv,bz,dm,name,gender,lk,wx,liunian:liunianBranch,birthYear:sol.y,sol,lunar};
   // 付費解鎖身分（姓名｜生日｜時間｜性別）；額外保留原始姓名供「跨裝置憑姓名復原」用。
   window.__LC={payload:lcPayload(__rawName,sol.y,sol.m,sol.d,sol.hh,sol.mm,gender),name:__rawName};
+  zwStat('chart');
 
   const html=`
   <div class="sec-title"><span class="cn">命格總覽</span><span class="en">Natal Chart Overview</span></div>
@@ -12221,6 +12280,25 @@ async function engSiteToggle(status){
   // 本機也即時反映（不必重整）：關→顯示遮罩但維護者的工程模式在其上；開→移除遮罩
   if(j.status==='closed'){ engOut('siteOut','✅ 網站已關閉，所有訪客會看到「系統更新中」。你可隨時再打開。','ok'); }
   else { siteHideMaint(); engOut('siteOut','✅ 網站已打開，恢復正常營運。','ok'); }
+}
+async function engStatLoad(){
+  const box=document.getElementById('stTable');if(!box)return;
+  engOut('stOut','讀取中…','');
+  let j;try{j=await engFetch('/stat/get?days='+document.getElementById('stDays').value);}catch(e){engOut('stOut',(e&&e.msg)||'讀取失敗，請重試。','err');return;}
+  if(!j||!j.ok){engOut('stOut',ENG_ERR[j&&j.reason]||'讀取失敗，請重試。','err');return;}
+  const ST=[['visit','進站'],['chart','完成綜合排盤'],['paywall','看到付費方案'],['pay','前往綠界付款'],['paid','付款完成']];
+  const SR={threads:'脆',line:'LINE',ig:'Instagram',fb:'Facebook',search:'搜尋引擎',direct:'直接開啟',other:'其他'};
+  const sum=function(f){const o={};j.rows.filter(f).forEach(function(r){o[r.step]=(o[r.step]||0)+r.n;});return o;};
+  const all=sum(function(){return true;}),top=all.visit||0;
+  if(!j.rows.length){engOut('stOut','這段期間還沒有資料。','');box.innerHTML='';return;}
+  engOut('stOut','','');
+  const td='padding:7px 6px;border-bottom:1px solid rgba(201,165,97,.35);text-align:right';
+  let h='';ST.forEach(function(s,i){const n=all[s[0]]||0,w=top?Math.min(100,n/top*100):0,pv=i?(all[ST[i-1][0]]||0):0;
+    h+='<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:.88rem"><b>'+s[1]+'</b><span>'+n+(i&&pv?('　上一步的 '+Math.round(n/pv*100)+'%'):'')+'</span></div><div style="height:9px;background:rgba(201,165,97,.2);border-radius:3px"><div style="height:9px;border-radius:3px;background:#a3352a;width:'+w+'%"></div></div></div>';});
+  const tb=function(head,keys,lab,fld){return '<div style="overflow-x:auto;margin-top:16px"><table style="width:100%;border-collapse:collapse;font-size:.8rem"><tr><th style="'+td+';text-align:left">'+head+'</th>'+ST.map(function(s){return '<th style="'+td+'">'+s[1]+'</th>';}).join('')+'</tr>'+keys.map(function(k){const o=sum(function(r){return r[fld]===k;});return '<tr><td style="'+td+';text-align:left">'+lab(k)+'</td>'+ST.map(function(s){return '<td style="'+td+'">'+(o[s[0]]||0)+'</td>';}).join('')+'</tr>';}).join('')+'</table></div>';};
+  h+=tb('來源',Object.keys(SR).filter(function(k){return j.rows.some(function(r){return r.src===k;});}),function(k){return SR[k];},'src');
+  h+=tb('日期',Array.from(new Set(j.rows.map(function(r){return r.day;}))).sort().reverse(),function(k){return k.slice(5);},'day');
+  box.innerHTML=h;
 }
 async function engSiteRefresh(){
   const el=document.getElementById('siteStatusTxt'); if(el)el.textContent='讀取中…';
