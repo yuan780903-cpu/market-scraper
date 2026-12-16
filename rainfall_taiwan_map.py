@@ -791,7 +791,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   /* PDF 報告 overlay (獨立版面, 非網頁縮版) */
   .pdf-report{{display:none}}
   @media print {{
-    @page {{ size: A4 portrait; margin: 15mm 12mm 15mm 12mm; }}
+    @page {{ size: A4 portrait; margin: 15mm 12mm 18mm 12mm; @bottom-center {{ content: "大成長城 · 有機肥料部  |  第 " counter(page) " 頁 / 共 " counter(pages) " 頁"; font-family: "Noto Sans TC","PingFang TC",sans-serif; font-size: 9pt; color: #999; }} @bottom-right {{ content: "機密 · 內部文件"; font-size: 8pt; color: #c62828; }} }}
     /* 列印時: 全部隱藏, 只留 pdf-report */
     body > *:not(#pdfReportOverlay) {{ display: none !important; }}
     body {{ padding: 0 !important; margin: 0 !important; background: #fff !important; }}
@@ -6555,6 +6555,13 @@ def fetch_fertilizer_rankings(verbose: bool = True, use_cache: bool = True) -> d
         with open(cache_path, "w", encoding="utf-8") as f:
             json.dump(result, f, ensure_ascii=False)
         if verbose: print(f"[廠商] cache 寫入 {cache_path}")
+        snap_dir = DOCS_DIR / "fert_rankings_snapshots"
+        snap_dir.mkdir(parents=True, exist_ok=True)
+        snap_path = snap_dir / f"{today.isoformat()}.json"
+        if not snap_path.exists():
+            with open(snap_path, "w", encoding="utf-8") as f:
+                json.dump(result, f, ensure_ascii=False)
+            if verbose: print(f"[廠商] 每日快照 {snap_path.name}")
     except Exception as e:
         if verbose: print(f"[廠商] cache 寫入失敗: {e}")
 
