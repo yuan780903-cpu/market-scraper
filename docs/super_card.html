@@ -959,7 +959,7 @@ html.fest-day #vMain header{box-shadow:inset 0 -3px 0 rgba(255,205,110,.55)}
 
 <script>
 /* ===== 設定 ===== */
-var APP_VER = "1.43", APP_DATE = "2026-12-17";   // 版本:由 更新.sh 自動改,不要手改
+var APP_VER = "1.44", APP_DATE = "2026-12-17";   // 版本:由 更新.sh 自動改,不要手改
 var DEFAULT_GAS = "https://script.google.com/macros/s/AKfycbysxACwneErLV81VTAE6BykqrPvoHHiBOkUbovdbncIRHIXVed5DVmOgzLW78Egte6s/exec";   // 部署後填入 /exec 網址
 var FIELDS = [
   ["姓名","text"],["公司","text"],["職稱","text"],["部門","text"],
@@ -1576,6 +1576,25 @@ async function enter(){
   refreshPlan();
 }
 /* ===== 版本 ===== */
+/** 自動換新版:從手機主畫面開啟時,iPhone 常沿用記憶體裡的舊頁面 → 開啟/切回 App 時問一次線上版本。
+    沒在做事(沒開相機、沒編輯、佇列空)就直接換新,否則等下次;同一版只試一次,不會一直重新整理。 */
+var PAY_RETURN=/[?&]ecback=/.test(location.search);   // 付款回來的畫面會顯示密碼,這一次不自動換版
+async function checkNewVer(){
+  if(PAY_RETURN) return;
+  var now=Date.now(); if(now-(checkNewVer.t||0)<60000) return; checkNewVer.t=now;
+  try{
+    var r=await fetch("super_card_ver.json?_="+now,{cache:"no-store"}); if(!r.ok) return;
+    var v=(await r.json()).ver, num=function(x){ return String(x).split(".").reduce(function(a,b){ return a*1000+(+b||0); },0); };
+    if(!v || num(v)<=num(APP_VER) || sessionStorage.getItem("sc_upd")===v) return;
+    var open=[].some.call(document.querySelectorAll(".sheet,.cam"),function(e){ return !e.classList.contains("hide"); });
+    var typing=/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||"") || $("hAcc").value || $("hPw").value;
+    if(open || typing || (S.q&&S.q.length)){ checkNewVer.t=0; return; }
+    sessionStorage.setItem("sc_upd",v);
+    var u=new URL(location.href); u.searchParams.set("v",v); location.replace(u.toString());
+  }catch(e){}
+}
+document.addEventListener("visibilitychange",function(){ if(!document.hidden) checkNewVer(); });
+setTimeout(checkNewVer,1500);
 function renderVer(){
   var mis = S.backVer && S.backVer!==APP_VER;
   $("verBadge").textContent="v"+APP_VER+(mis?" ⚠":"");
@@ -1814,14 +1833,15 @@ async function del(){
 }
 
 /* ===== v1.7 即時掃描:引導框 + 自動偵測 + 自動拍 + 自動裁切 ===== */
-var CAM={ stream:null, mode:"single", timer:null, prev:null, still:0, armed:true, lastSig:null, count:0, portrait:false, auto:true, busy:false };
+var CAM={ stream:null, mode:"single", timer:null, prev:null, still:0, armed:true, count:0, portrait:false, auto:true, busy:false };
 var CAM_NEED=6;   // 連續幾次(約 0.15 秒一次)都穩定才拍,約 0.9 秒
 function camSupported(){ return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && !inAppName(); }
 /** mode: single=單張掃描、batch=批量連拍、back=拍背面 */
 async function openCam(mode){
-  if(!camSupported()){ fallbackPick(mode); return; }
-  CAM.mode=mode; CAM.count=0; CAM.armed=true; CAM.still=0; CAM.prev=null; CAM.lastSig=null; CAM.busy=false; CAM.mo=null; CAM.pk=0; CAM.calm=0;
-  try{ CAM.auto = ls("sc_camauto")!=="0"; CAM.portrait = ls("sc_camport")==="1"; }catch(e){}
+  if(!camSupported()){ if(inAppName()) toast("在 "+inAppName()+" 裡無法自動拍,請改用 Safari / Chrome 開啟"); fallbackPick(mode); return; }
+  CAM.mode=mode; CAM.count=0; CAM.armed=true; CAM.still=0; CAM.prev=null; CAM.busy=false; CAM.mo=null; CAM.pk=0; CAM.seen=0; CAM.gone=0; CAM.prevC=null; CAM.base=null; CAM.cool=0;
+  try{ if(!ls("sc_camauto44")){ ls("sc_camauto44","1"); ls("sc_camauto","1"); }   // 以前誤關會一直關著 → 更新後先全部打開一次
+    CAM.auto = ls("sc_camauto")!=="0"; CAM.portrait = ls("sc_camport")==="1"; }catch(e){}
   setCamMode(mode);
   $("camCount").textContent=""; renderCamBtns();
   $("vCam").classList.remove("hide");
@@ -1913,55 +1933,81 @@ function camMeasure(){
   if(CAM.prev && CAM.prev.length===g.length){ for(var q=0;q<g.length;q+=3) motion+=Math.abs(g[q]-CAM.prev[q]); motion/=g.length/3; }
   else motion=99;
   CAM.prev=g;
-  return { inOut:Math.abs(mIn-mOut), std:std, sharp:sharp, motion:motion, sig:g };
+  // 粗格(8×8 平均):手微晃時名片小字會讓細格差很多,平均後才是「畫面真的在動」;減掉平均亮度 → 自動曝光忽明忽暗不算晃
+  var BW=Math.floor(SW/8), BH=Math.floor(SH/8), cs=new Float32Array(BW*BH), avg=0;
+  for(var by=0;by<BH;by++) for(var bx=0;bx<BW;bx++){ var t=0; for(var dy=0;dy<8;dy++) for(var dx=0;dx<8;dx++) t+=g[(by*8+dy)*SW+bx*8+dx]; cs[by*BW+bx]=t/=64; avg+=t; }
+  avg/=cs.length; for(var z=0;z<cs.length;z++) cs[z]-=avg;
+  var mc = CAM.prevC ? coarseDiff(cs,CAM.prevC) : 99; CAM.prevC=cs;
+  return { inOut:Math.abs(mIn-mOut), std:std, sharp:sharp, motion:motion, mc:mc, cs:cs, sig:g };
 }
-function sigDiff(a,b){ if(!a||!b||a.length!==b.length) return 999; var s=0; for(var i=0;i<a.length;i+=3) s+=Math.abs(a[i]-b[i]); return s/(a.length/3); }
-function camTick(){
+function coarseDiff(a,b){ if(!a||!b||a.length!==b.length) return 99; var s=0; for(var i=0;i<a.length;i++) s+=Math.abs(a[i]-b[i]); return s/a.length; }
+/** 慢速平均畫面:原地手晃會互相抵消,只留下「畫面內容真的變了」 */
+function camBase(m){
+  if(!CAM.base||CAM.base.length!==m.cs.length){ CAM.base=m.cs.slice(); CAM.ref=m.cs.slice(); CAM.rn=0; return; }
+  for(var i=0;i<m.cs.length;i++) CAM.base[i]+=(m.cs[i]-CAM.base[i])*0.2;
+}
+/** 拍過一張後:名片拿走或伸手換卡 → 可以再拍;手晃不算,避免同一張拍兩次。
+    實測平均畫面差異:手晃最大約 5.5,拿走名片 50 以上 → 門檻 10 */
+function camRearm(m){
+  if(CAM.cool>0){   // 剛拍完約 0.9 秒:重新取「這張名片」的平均畫面當基準
+    CAM.fast = coarseDiff(m.cs,CAM.lastCs)>30 ? (CAM.fast||0)+1 : 0;   // 動作很快、馬上拿走
+    if(--CAM.cool===0) CAM.lastCs=CAM.base.slice();
+    if(CAM.fast<2) return;
+  }else if(coarseDiff(CAM.base,CAM.lastCs)<=10) return;
+  CAM.armed=true; CAM.cool=0; CAM.fast=0; CAM.still=0; CAM.seen=0; CAM.gone=0; CAM.pk=0; CAM.base=null; camBase(m);
+}
+function camTick(){   // 任何一格出錯都不能讓自動拍默默停掉
+  try{ camTick_(); }catch(e){ CAM.err=e.message; if(CAM.debug) $("camDbg").textContent="錯誤:"+e.message; }
+}
+function camTick_(){
   if(CAM.busy || $("vCam").classList.contains("hide")) return;
   var m=camMeasure(); if(!m) return;
   CAM.m=m;
-  if(CAM.debug){   // 診斷:點標題 3 下顯示(門檻:有名片 亮度差>14 或 對比>26|不動 晃動<4.5|清楚 清晰>60)
+  if(CAM.debug){   // 診斷:點標題 3 下顯示
     var v=$("camVideo");
-    $("camDbg").textContent="亮度差 "+m.inOut.toFixed(0)+"|對比 "+m.std.toFixed(0)+"|晃動 "+m.motion.toFixed(1)+"|清晰 "+m.sharp.toFixed(0)+"|"+v.videoWidth+"×"+v.videoHeight;
+    $("camDbg").textContent="v"+APP_VER+"|自動"+(CAM.auto?"開":"關")+"|亮差 "+m.inOut.toFixed(0)+"|對比 "+m.std.toFixed(0)+"|晃 "+m.mc.toFixed(1)+"/"+m.motion.toFixed(0)+"|清晰 "+m.sharp.toFixed(0)+"/"+(CAM.pk||0).toFixed(0)+"|等 "+((CAM.seen||0)/1000).toFixed(1)+"s|"+v.videoWidth+"×"+v.videoHeight+"|"+($("btnCamZoom").classList.contains("hide")?"無變焦":$("btnCamZoom").textContent);
   }
+  camBase(m);
   if(CAM.mode==="multi"){ camTickMulti(m); return; }
   // 拍過一張後,要等名片換掉(畫面明顯變化)才再拍,避免同一張連拍
   if(!CAM.armed){
-    // 手晃也會讓畫面差一點 → 要「明顯換了/拿走名片」連續 2 格才重新準備,避免同一張拍兩次
-    CAM.rearm = (sigDiff(m.sig,CAM.lastSig)>24 || m.motion>20) ? (CAM.rearm||0)+1 : 0;
-    if(CAM.rearm>=2){ CAM.armed=true; CAM.rearm=0; CAM.calm=0; CAM.still=0; }
+    camRearm(m);
     hint(CAM.mode==="batch" ? ("已拍 "+CAM.count+" 張,換下一張"+($("qDual").checked && CAM.count%2===1 ? "(翻背面)" : "")) : "✓ 已拍下"); prog(0); return;
   }
   var g=camGate(m);
-  if(!g.present){ hint("把名片放進框內"); prog(0); ready(false); return; }
-  if(g.state!=="ok"){ hint(g.state==="move" ? "保持不動…" : "對焦中,稍微拉遠一點"); prog(CAM.still/CAM_NEED); ready(false);
-    if(g.force && CAM.auto){ hint("拍攝中…"); camShoot(); }
+  if(!g.present){ hint(g.lost ? "看不清楚名片:換個桌面或亮一點,也可直接按快門" : "把名片放進框內"); prog(0); ready(false); return; }
+  if(!CAM.auto){ ready(g.state==="ok"); prog(0); hint("自動拍已關閉:按快門,或點左下「自動拍 關」打開"); return; }
+  if(g.state!=="ok"){ hint(g.state==="move" ? "拿穩一點,馬上拍…" : "對焦中,稍微拉遠一點"); prog(g.p); ready(false);
+    if(g.force){ hint("拍攝中…"); camShoot(); }
     return; }
-  ready(true); prog(CAM.still/CAM_NEED);
+  ready(true); prog(g.p);
   if(CAM.still===1) sfx("ready");
-  if(!CAM.auto){ hint("可以按快門了"); return; }
   hint("拍攝中…");
   if(CAM.still>=CAM_NEED || g.force) camShoot();
 }
-/* v1.43 自動拍判斷(實機手會微晃、對焦會呼吸,舊版一格不合格就歸零 → 永遠拍不下去):
-   ・晃動用平滑值(EMA),門檻放寬;
-   ・清晰度改成「跟剛剛最清楚的那一刻比」,素色名片也能過;
-   ・偶爾一格不合格只扣分、不歸零;
-   ・名片在框內、大致不動超過 2 秒 → 直接拍(保底),再交給修邊。 */
+/* v1.44 自動拍判斷。v1.43 在真手機仍不會拍:細格晃動把名片小字的微小位移當成大晃動,「保持不動」永遠過不了。
+   ・晃動改看粗格(mc),手微晃約 1~4,移動手機或換卡才會 >10;
+   ・清晰度只跟「剛剛最清楚的一刻」比,沒有絕對門檻(鏡頭太近、光線暗時絕對值一定低);
+   ・看得到名片就開始計時:2 秒挑清楚的一格拍;3.5 秒還沒拍到就直接拍。只有手機真的移走或換卡才重新計時(原地晃不算) → 保證會拍。 */
+var CAM_SOFT=2000, CAM_HARD=3500;
 function camGate(m){
   var now=Date.now(), dt=CAM.gT ? Math.min(400,now-CAM.gT) : 150; CAM.gT=now;
-  if(m.motion<99) CAM.mo = CAM.mo==null ? m.motion : CAM.mo*0.5+m.motion*0.5;   // 第一格沒有前一張可比,不算
+  if(m.mc<99) CAM.mo = CAM.mo==null ? m.mc : CAM.mo*0.5+m.mc*0.5;   // 第一格沒有前一張可比,不算
   var mo = CAM.mo==null ? 99 : CAM.mo;
-  CAM.pk = Math.max(m.sharp, (CAM.pk||0)*0.985);
-  var present = m.inOut>12 || m.std>22;
-  if(!present){ CAM.still=0; CAM.calm=0; return {present:false}; }
-  // 真正影響照片的是「糊不糊」,不是位移幾像素 → 晃動門檻放寬,清晰度跟最近最清楚的一刻比
-  var steady = mo<8, sharpOk = m.sharp>45 || (CAM.pk>12 && m.sharp>=CAM.pk*0.6);
-  CAM.calm = mo<12 ? (CAM.calm||0)+dt : Math.max(0,(CAM.calm||0)-2*dt);   // 偶爾晃一下只扣時間,不歸零
-  var force = CAM.calm>=2000 && sharpOk;   // 保底:2 秒內大致沒動,挑清楚的那一格直接拍
-  if(steady && sharpOk){ CAM.still++; return {present:true, state:"ok", force:force}; }
-  CAM.still = mo<12 ? Math.max(0,CAM.still-1) : 0;
-  return {present:true, state: steady ? "focus" : "move", force:force};
+  CAM.pk = Math.max(m.sharp, (CAM.pk||0)*0.97);
+  // 有名片:框內外亮度不同、或框內有圖文(黑卡深桌對比只有 20 上下,另外看細節 sharp)
+  var present = m.inOut>10 || m.std>20 || (m.std>9 && m.sharp>90);
+  if(!present){ CAM.still=0; CAM.seen=0; CAM.gone=(CAM.gone||0)+dt; return {present:false, lost:CAM.gone>4000}; }
+  CAM.gone=0;
+  // 原地晃 vs 真的在移動:把畫面做慢速平均,原地晃會互相抵消;每約 0.9 秒跟上一次平均比,差很多 = 手機在移動或換卡 → 重新計時
+  if(CAM.base){
+    if(++CAM.rn>=6){ CAM.rn=0; var drift=coarseDiff(CAM.base,CAM.ref); CAM.ref=CAM.base.slice(); if(drift>8){ CAM.seen=0; CAM.still=0; } }
+  }
+  CAM.seen=(CAM.seen||0)+dt;
+  var steady = mo<8, sharpOk = m.sharp>=CAM.pk*0.55;
+  var force = (CAM.seen>=CAM_SOFT && sharpOk) || CAM.seen>=CAM_HARD;
+  if(steady && sharpOk) CAM.still++; else CAM.still=Math.max(0,CAM.still-1);
+  return {present:true, state: !steady ? "move" : !sharpOk ? "focus" : "ok", force:force, p:Math.max(CAM.still/CAM_NEED, CAM.seen/CAM_SOFT)};
 }
 function toggleCamDbg(){
   var n=(toggleCamDbg.n||0)+1, now=Date.now(); if(now-(toggleCamDbg.t||0)>800) n=1; toggleCamDbg.n=n; toggleCamDbg.t=now;
@@ -1982,7 +2028,7 @@ async function camShoot(){
   cx.drawImage($("camVideo"),r.x,r.y,r.w,r.h,0,0,c.width,c.height);
   var fl=$("camFlash"); fl.classList.add("on"); setTimeout(function(){fl.classList.remove("on");},60);
   sfx("shutter");
-  CAM.count++; CAM.armed=false; CAM.lastSig=CAM.m&&CAM.m.sig; CAM.still=0; CAM.calm=0; prog(0);
+  CAM.count++; CAM.armed=false; CAM.lastCs=CAM.m&&CAM.m.cs; CAM.base=CAM.lastCs&&CAM.lastCs.slice(); CAM.cool=6; CAM.fast=0; CAM.still=0; CAM.seen=0; prog(0);
   if(batch){
     var q=smartQuad(c,expOf(c,0.06)), out=warpQuad(c,q);   // 批量不停下來修邊:用引導框位置找四角自動拉正
     qAdd([await canvasFile(out)]);
@@ -2087,20 +2133,19 @@ function camTickMulti(m){
   c.width=Math.round(r.w*k); c.height=Math.round(r.h*k); c.getContext("2d").drawImage($("camVideo"),r.x,r.y,r.w,r.h,0,0,c.width,c.height);
   var qs=multiDetect(c,SW); drawMultiOverlay(qs,r,k);
   if(!CAM.armed){
-    CAM.rearm = (sigDiff(m.sig,CAM.lastSig)>24 || m.motion>20) ? (CAM.rearm||0)+1 : 0;
-    if(CAM.rearm>=2){ CAM.armed=true; CAM.rearm=0; CAM.calm=0; CAM.still=0; }
+    camRearm(m);
     hint("已拍 "+CAM.count+" 張,換下一批名片"); prog(0); return;
   }
   // 偵測張數在實機會一格一格跳動:連續 3 格都沒找到才歸零;張數改變只扣分
-  if(!qs.length){ CAM.miss=(CAM.miss||0)+1; if(CAM.miss>=3){ CAM.still=0; CAM.calm=0; hint("把名片平放在框內(最多 8 張,間隔約 2 公分,深色桌面最好)"); prog(0); ready(false); } return; }
+  if(!qs.length){ CAM.miss=(CAM.miss||0)+1; if(CAM.miss>=3){ CAM.still=0; CAM.seen=0; hint("把名片平放在框內(最多 8 張,間隔約 2 公分,深色桌面最好)"); prog(0); ready(false); } return; }
   CAM.miss=0;
   if(qs.length!==CAM.lastN){ CAM.still=Math.max(0,CAM.still-2); CAM.lastN=qs.length; }
-  var gm=camGate({inOut:99, std:99, motion:m.motion, sharp:m.sharp});
-  if(gm.state!=="ok" && !gm.force){ hint("偵測到 "+qs.length+" 張,"+(gm.state==="move"?"保持不動…":"對焦中…")); prog(CAM.still/(CAM_NEED+2)); ready(false); return; }
-  ready(true); prog(CAM.still/(CAM_NEED+2));
+  var gm=camGate({inOut:99, std:99, motion:m.motion, mc:m.mc, sharp:m.sharp});
+  if(gm.state!=="ok" && !gm.force){ hint("偵測到 "+qs.length+" 張,"+(gm.state==="move"?"拿穩一點,馬上拍…":"對焦中…")); prog(gm.p); ready(false); return; }
+  ready(true); prog(gm.p);
   if(gm.force && CAM.auto){ hint("偵測到 "+qs.length+" 張,拍攝中…"); camShootMulti(); return; }
   if(CAM.still===1) sfx("ready");
-  if(!CAM.auto){ hint("偵測到 "+qs.length+" 張,可以按快門了"); return; }
+  if(!CAM.auto){ hint("偵測到 "+qs.length+" 張;自動拍已關閉,請按快門"); return; }
   hint("偵測到 "+qs.length+" 張,拍攝中…");
   if(CAM.still>=CAM_NEED+2) camShootMulti();
 }
@@ -2111,7 +2156,7 @@ async function camShootMulti(){
   c.width=Math.round(r.w*sc); c.height=Math.round(r.h*sc);
   c.getContext("2d").drawImage($("camVideo"),r.x,r.y,r.w,r.h,0,0,c.width,c.height);
   var fl=$("camFlash"); fl.classList.add("on"); setTimeout(function(){fl.classList.remove("on");},60); sfx("shutter");
-  CAM.armed=false; CAM.lastSig=CAM.m&&CAM.m.sig; CAM.still=0; CAM.calm=0; prog(0);
+  CAM.armed=false; CAM.lastCs=CAM.m&&CAM.m.cs; CAM.base=CAM.lastCs&&CAM.lastCs.slice(); CAM.cool=6; CAM.fast=0; CAM.still=0; CAM.seen=0; prog(0);
   var n=await addMultiFromCanvas(c);
   if(n){ CAM.count+=n; hint("✓ 已加入 "+n+" 張,辨識中"); }
   else hint("沒找到名片:請平放、彼此分開,換深色桌面再試");
@@ -2401,12 +2446,15 @@ function initZoom(){
   $("btnCamZoom").classList.toggle("hide",!ok);
   if(!ok) return;
   CAM.zooms=[1,1.5,2,3].filter(function(v){return v>=z.min && v<=z.max;}); if(!CAM.zooms.length) CAM.zooms=[z.min];
-  CAM.zi=0; $("btnCamZoom").textContent=CAM.zooms[0]+"×";
+  // iPhone 新機主鏡頭太近對不到焦 → 預設 1.5×,手機可以拿遠一點;使用者自己選過就照他的
+  var want=parseFloat(ls("sc_camzoom")||"") || (isIOS()?1.5:CAM.zooms[0]), k=Math.max(0,CAM.zooms.indexOf(want));
+  CAM.zi=k; $("btnCamZoom").textContent=CAM.zooms[k]+"×";
+  if(k>0) t.applyConstraints({advanced:[{zoom:CAM.zooms[k]}]}).catch(function(){ CAM.zi=0; $("btnCamZoom").textContent=CAM.zooms[0]+"×"; });
 }
 async function cycleZoom(){
   var t=camTrack(); if(!t||!CAM.zooms) return;
   CAM.zi=(CAM.zi+1)%CAM.zooms.length; var z=CAM.zooms[CAM.zi];
-  try{ await t.applyConstraints({advanced:[{zoom:z}]}); $("btnCamZoom").textContent=z+"×"; CAM.prev=null; CAM.still=0; }catch(e){ toast("無法變焦"); }
+  try{ await t.applyConstraints({advanced:[{zoom:z}]}); $("btnCamZoom").textContent=z+"×"; ls("sc_camzoom",String(z)); CAM.prev=null; CAM.prevC=null; CAM.still=0; CAM.seen=0; }catch(e){ toast("無法變焦"); }
 }
 
 /* ===== 正反面 ===== */
@@ -4807,7 +4855,7 @@ $("fileMultiCards").addEventListener("change",onMultiPhoto);
 $("btnCamTorch").onclick=toggleTorch;
 $("btnMultiShot").onclick=function(){ openCam("multi"); };
 $("btnShutter").onclick=function(){ if(CAM.stream) camShoot(); };
-$("btnCamAuto").onclick=function(){ CAM.auto=!CAM.auto; ls("sc_camauto",CAM.auto?"1":"0"); renderCamBtns(); };
+$("btnCamAuto").onclick=function(){ CAM.auto=!CAM.auto; ls("sc_camauto",CAM.auto?"1":"0"); CAM.seen=0; CAM.still=0; renderCamBtns(); toast(CAM.auto?"自動拍已打開":"自動拍已關閉,要自己按快門"); };
 $("btnCamOrient").onclick=function(){ CAM.portrait=!CAM.portrait; ls("sc_camport",CAM.portrait?"1":"0"); renderCamBtns(); layoutGuide(); CAM.prev=null; };
 window.addEventListener("resize",function(){ if(!$("vCam").classList.contains("hide")) layoutGuide(); });
 $("btnShareCard").onclick=openShare;
