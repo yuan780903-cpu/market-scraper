@@ -9,7 +9,7 @@
 <title>超級業務名片王</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="manifest" href="super_card.webmanifest">
 <link rel="apple-touch-icon" href="super_card_icon180.png">
 <link rel="icon" type="image/svg+xml" href="super_card_logo.svg">
@@ -298,6 +298,10 @@ html.fest-day #vMain header{box-shadow:inset 0 -3px 0 rgba(255,205,110,.55)}
 @media (prefers-reduced-motion: reduce){ #festive .fx-p{display:none} }
 .trialbar{background:#fff7e8;border:1px solid #f0d9a8;color:#8a5a12;border-radius:12px;padding:9px 12px;margin:0 0 8px;font-size:14px;display:flex;align-items:center;gap:8px}
 .trialbar b{flex:1}
+.gbbar{background:#eef6ff;border:1px solid #cfe2fb;color:#1d4f8f;border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:13.5px;display:flex;align-items:center;gap:8px}
+.gbbar span{flex:1}
+.gbbar button{border:0;background:#1a73e8;color:#fff;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+.gbbar.warn{background:#fff7e8;border-color:#f0d9a8;color:#8a5a12}
 .trialbar button{border:0;background:var(--acc);color:#fff;border-radius:10px;padding:6px 12px;font-size:13.5px;font-weight:700}
 .buyhero{text-align:center}
 .buyhero .bp{font-size:44px;font-weight:800;color:var(--pri);font-family:"Noto Serif TC","Songti TC",serif}
@@ -443,13 +447,14 @@ html.fest-day #vMain header{box-shadow:inset 0 -3px 0 rgba(255,205,110,.55)}
 <div id="vLogin" class="login hide">
   <div class="logo" id="loginLogo"><img src="super_card_logo.svg" alt="超級業務名片王"></div>
   <h2>超級業務名片王</h2>
-  <p>拍名片 → 自動辨識分欄 → 雲端保存,換手機也不怕</p>
+  <p>拍名片 → 自動辨識分欄 → 一鍵加入通訊錄</p>
   <div style="text-align:center"><span class="festchip onlight hide" id="festChipLogin"></span></div>
   <input id="hAcc" class="inp" type="email" placeholder="帳號(Email)" autocomplete="username" autocapitalize="off">
   <div style="height:8px"></div>
   <input id="hPw" class="inp" type="password" placeholder="密碼" autocomplete="current-password">
   <div style="height:10px"></div>
   <button id="btnHLogin" class="btn" data-ic="check">登入</button>
+  <div style="text-align:right;margin-top:6px"><a href="#" id="lnkForgot" style="font-size:13.5px;color:var(--acc)">忘記密碼?</a></div>
   <div id="loginMsg" class="msg"></div>
   <div id="loginBook" class="stat" style="margin-top:10px;color:var(--acc);font-weight:600"></div>
   <button class="btn sec" id="btnTrial" data-ic="user" style="margin-top:14px">免費試用(限 5 張名片)</button>
@@ -486,12 +491,15 @@ html.fest-day #vMain header{box-shadow:inset 0 -3px 0 rgba(255,205,110,.55)}
     <button id="btnLang" data-ic="globe">辨識語言:自動</button>
     <button id="btnAutoContact" data-ic="userplus">存檔後自動加入通訊錄:開</button>
     <button id="btnChangePw" data-ic="user" class="hide">修改登入密碼</button>
+    <button id="btnGbNow" data-ic="cloud" class="hide">立即備份到我的 Google 雲端</button>
+    <button id="btnGbRestore" data-ic="download" class="hide">從我的 Google 雲端還原</button>
     <button id="btnVer" data-ic="info">版本</button>
   </div>
   <div class="wrap">
     <div class="search"><input id="q" class="inp" type="search" placeholder="搜尋姓名、公司、電話…"><select id="fCity" aria-label="縣市"></select><button class="sortbtn" id="btnSort" data-ic="sort">排序</button></div>
     <div id="chips" class="chips"></div>
     <div id="trialBar" class="trialbar hide"></div>
+    <div id="gbBar" class="gbbar hide"></div>
     <div id="stat" class="stat"></div>
     <div id="list" class="list"></div>
     <div id="idxBar" class="idxbar hide"></div>
@@ -577,7 +585,7 @@ html.fest-day #vMain header{box-shadow:inset 0 -3px 0 rgba(255,205,110,.55)}
       <label><input type="checkbox" id="xPhoto"> 附名片縮圖當聯絡人照片(檔案會變大)</label>
       <button class="btn" id="btnVcf" style="margin-top:6px" data-ic="user">下載通訊錄檔(.vcf)</button>
     </div>
-    <div class="exp">
+    <div class="exp" id="xSheetBox">
       <h3>📊 Google 試算表</h3>
       <p>所有名片本來就存在你雲端的名片資料庫試算表,可以直接打開篩選、列印。</p>
       <a class="btn sec" id="btnSheet" data-ic="sheet" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">開啟雲端試算表</a>
@@ -782,12 +790,12 @@ html.fest-day #vMain header{box-shadow:inset 0 -3px 0 rgba(255,205,110,.55)}
       <div class="exp logbox" id="logBox">
         <h3>接觸紀錄 <span id="logCount"></span></h3>
         <button class="btn sec" id="btnLogAdd" data-ic="plus">新增接觸紀錄</button>
-        <div id="logHint" class="stat hide">先按「儲存到雲端」,存好後就能記接觸紀錄。</div>
+        <div id="logHint" class="stat hide">先按「儲存名片」,存好後就能記接觸紀錄。</div>
         <div id="logList"></div>
         <audio id="logPlayer" class="hide"></audio>
       </div>
       <div class="acts">
-        <button class="btn" id="btnSave" data-ic="save">儲存到雲端</button>
+        <button class="btn" id="btnSave" data-ic="save">儲存名片</button>
         <button class="btn sec" id="btnAddBack" data-ic="camera">加拍背面</button>
         <button class="btn sec" id="btnShareCard" data-ic="share">分享名片</button>
         <button class="btn sec" id="btnNameCard" data-ic="star">姓名學分析(與我對照)</button>
@@ -808,7 +816,7 @@ html.fest-day #vMain header{box-shadow:inset 0 -3px 0 rgba(255,205,110,.55)}
   <div class="wrap">
     <div class="exp buyhero">
       <div class="bp"><small>NT$</small>299<span>一次買斷・終身使用</span></div>
-      <ul><li>拍名片自動辨識、雙面、一次拍多張</li><li>接觸紀錄(錄音、照片)、地圖、群組、姓名學</li><li>我的數位名片、iPhone 一鍵加入通訊錄</li><li>資料雲端保存,換手機登入就回來,免任何設定</li></ul>
+      <ul><li>拍名片自動辨識、雙面、一次拍多張</li><li>接觸紀錄(錄音、照片)、地圖、群組、姓名學</li><li>我的數位名片、iPhone 一鍵加入通訊錄</li><li>名片只存在你自己的手機,可下載完整備份、換手機匯入還原</li></ul>
     </div>
     <div class="exp">
       <h3>購買資料</h3>
@@ -817,7 +825,7 @@ html.fest-day #vMain header{box-shadow:inset 0 -3px 0 rgba(255,205,110,.55)}
       <input id="buyEmail" class="inp" type="email" placeholder="Email(就是登入帳號)" autocomplete="email" autocapitalize="off">
       <div style="height:8px"></div>
       <input id="buyEmail2" class="inp" type="email" placeholder="再輸入一次 Email" autocapitalize="off">
-      <label class="myrow" style="margin-top:12px;align-items:flex-start"><input type="checkbox" id="buyAgree" style="margin-top:3px"> <span style="font-size:13.5px;line-height:1.6">我了解:299 元一次買斷、終身使用;付款後帳號密碼會顯示在畫面上,並寄到上面的 Email。名片資料由賣方代管保存於 Google 雲端,不會提供給第三方。</span></label>
+      <label class="myrow" style="margin-top:12px;align-items:flex-start"><input type="checkbox" id="buyAgree" style="margin-top:3px"> <span style="font-size:13.5px;line-height:1.6">我了解:299 元一次買斷、終身使用;付款後帳號密碼會顯示在畫面上,並寄到上面的 Email。名片與照片只存在我自己的手機,賣方不保存;我會自行下載備份,換手機、手機遺失或清除瀏覽器資料時,沒備份的名片無法救回。</span></label>
     </div>
     <div class="acts"><button class="btn" id="btnBuyPay" data-ic="check">前往綠界付款 NT$299</button></div>
     <div class="stat" style="text-align:center">付款由綠界科技 ECPay 處理,支援信用卡、ATM、超商。</div>
@@ -951,7 +959,7 @@ html.fest-day #vMain header{box-shadow:inset 0 -3px 0 rgba(255,205,110,.55)}
 
 <script>
 /* ===== 設定 ===== */
-var APP_VER = "1.42", APP_DATE = "2026-11-27";   // 版本:由 更新.sh 自動改,不要手改
+var APP_VER = "1.43", APP_DATE = "2026-12-17";   // 版本:由 更新.sh 自動改,不要手改
 var DEFAULT_GAS = "https://script.google.com/macros/s/AKfycbysxACwneErLV81VTAE6BykqrPvoHHiBOkUbovdbncIRHIXVed5DVmOgzLW78Egte6s/exec";   // 部署後填入 /exec 網址
 var FIELDS = [
   ["姓名","text"],["公司","text"],["職稱","text"],["部門","text"],
@@ -962,6 +970,7 @@ var FIELDS = [
 
 /* ===== 線條圖示 ===== */
 var ICONS={
+ cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/>',
  globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
  phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
  nav:'<polygon points="3 11 22 2 13 21 11 13 3 11"/>',
@@ -1063,10 +1072,10 @@ function ldb(){
 function ltx(store,mode,fn){
   return ldb().then(function(d){ return new Promise(function(res,rej){
     var t=d.transaction(store,mode), s=t.objectStore(store), out; out=fn(s);
-    t.oncomplete=function(){ res(out&&out.__v!==undefined?out.__v:out); }; t.onerror=function(){ rej(t.error); }; t.onabort=function(){ rej(t.error||new Error("寫入手機失敗(空間可能不足)")); };
+    t.oncomplete=function(){ res(out&&out.__box?out.__v:out); }; t.onerror=function(){ rej(t.error); }; t.onabort=function(){ rej(t.error||new Error("寫入手機失敗(空間可能不足)")); };
   }); });
 }
-function lreq(r){ var box={__v:undefined}; r.onsuccess=function(){ box.__v=r.result; }; return box; }
+function lreq(r){ var box={__box:1,__v:undefined}; r.onsuccess=function(){ box.__v=r.result; }; return box; }
 function lAll(store){ var acc=localAcc(); return ltx(store,"readonly",function(s){ return lreq(s.index("acc").getAll(acc)); }); }
 function lPut(store,obj){ obj.acc=localAcc(); obj.k=obj.acc+"|"+obj.id; return ltx(store,"readwrite",function(s){ s.put(obj); }); }
 function lDel(store,id){ var k=localAcc()+"|"+id; return ltx(store,"readwrite",function(s){ s["delete"](k); }); }
@@ -1236,6 +1245,146 @@ async function localPost(d){
 }
 
 /** 所有資料動作的入口:客戶帳號的名片資料走手機,其餘走雲端 */
+/* ===== 自動備份到「客戶自己的」Google 雲端硬碟(只用 drive.file 權限:App 只看得到自己建立的備份,看不到客戶其他檔案) =====
+   結構:客戶雲端硬碟/超級業務名片王備份/
+          索引_<帳號>.json   ← 名片、接觸紀錄、群組(每次覆蓋)
+          <照片或錄音ID>.dat ← 每個檔案只上傳一次(內容不會變)
+   權杖 1 小時有效:期間內每次修改 5 秒後自動備份;過期了顯示「點一下備份」。 */
+var GOOGLE_CLIENT_ID = "";   // Google Cloud「OAuth 用戶端 ID(網頁應用程式)」,公開值、不是密碼
+var GB={tok:null, exp:0, busy:false, timer:null, folder:null};
+function gbOn(){ return isLocalBook() && !!GOOGLE_CLIENT_ID; }
+function gbLinked(){ return ls(gbKey("linked"))==="1"; }
+function gbKey(k){ return "sc_gb_"+k+"_"+localAcc(); }
+function gbLoad(){
+  if(window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+  if(gbLoad.p) return gbLoad.p;
+  gbLoad.p=new Promise(function(res,rej){ var s=document.createElement("script"); s.src="https://accounts.google.com/gsi/client"; s.async=true; s.onload=function(){ res(); }; s.onerror=function(){ gbLoad.p=null; rej(new Error("連不到 Google")); }; document.head.appendChild(s); });
+  return gbLoad.p;
+}
+/** 取得權杖:interactive=true 會跳 Google 同意畫面(要在使用者點擊時呼叫) */
+function gbToken(interactive){
+  if(GB.tok && Date.now()<GB.exp-60000) return Promise.resolve(GB.tok);
+  try{ var t=JSON.parse(sessionStorage.getItem(gbKey("tok"))||"null"); if(t && Date.now()<t.exp-60000){ GB.tok=t.tok; GB.exp=t.exp; return Promise.resolve(GB.tok); } }catch(e){}
+  if(!interactive) return Promise.reject(new Error("need-tap"));
+  return gbLoad().then(function(){ return new Promise(function(res,rej){
+    var c=google.accounts.oauth2.initTokenClient({ client_id:GOOGLE_CLIENT_ID, scope:"https://www.googleapis.com/auth/drive.file",
+      callback:function(r){ if(r.error){ rej(new Error(r.error_description||r.error)); return; }
+        GB.tok=r.access_token; GB.exp=Date.now()+(+r.expires_in||3600)*1000;
+        try{ sessionStorage.setItem(gbKey("tok"),JSON.stringify({tok:GB.tok,exp:GB.exp})); }catch(e){}
+        ls(gbKey("linked"),"1"); res(GB.tok); },
+      error_callback:function(e){ rej(new Error(e&&e.type==="popup_closed"?"已取消":"Google 登入視窗被擋或關閉")); } });
+    c.requestAccessToken({prompt: gbLinked()?"":"consent"});
+  }); });
+}
+async function gbFetch(url,opt){
+  opt=opt||{}; opt.headers=Object.assign({Authorization:"Bearer "+GB.tok},opt.headers||{});
+  var r=await fetch(url,opt); if(r.status===401){ GB.tok=null; GB.exp=0; try{ sessionStorage.removeItem(gbKey("tok")); }catch(e){} throw new Error("need-tap"); }
+  if(!r.ok) throw new Error("Google 雲端錯誤 "+r.status);
+  return r;
+}
+function gbQ(s){ return encodeURIComponent(s); }
+async function gbFind(name,parent,folder){
+  var q="name='"+name.replace(/'/g,"\\'")+"' and trashed=false"+(parent?" and '"+parent+"' in parents":"")+(folder?" and mimeType='application/vnd.google-apps.folder'":"");
+  var j=await (await gbFetch("https://www.googleapis.com/drive/v3/files?fields=files(id,name,modifiedTime)&spaces=drive&q="+gbQ(q))).json();
+  return (j.files||[])[0]||null;
+}
+async function gbFolder(){
+  if(GB.folder) return GB.folder;
+  var f=await gbFind("超級業務名片王備份",null,true);
+  if(!f) f=await (await gbFetch("https://www.googleapis.com/drive/v3/files?fields=id",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"超級業務名片王備份",mimeType:"application/vnd.google-apps.folder"})})).json();
+  return (GB.folder=f.id);
+}
+async function gbUpload(name,parent,text,fileId){
+  var meta=fileId?{}:{name:name,parents:[parent]}, b="scb"+Date.now();
+  var body="--"+b+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(meta)+"\r\n--"+b+"\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n"+text+"\r\n--"+b+"--";
+  var url="https://www.googleapis.com/upload/drive/v3/files"+(fileId?"/"+fileId:"")+"?uploadType=multipart&fields=id";
+  return (await (await gbFetch(url,{method:fileId?"PATCH":"POST",headers:{"Content-Type":"multipart/related; boundary="+b},body:body})).json()).id;
+}
+async function gbDownload(id){ return (await gbFetch("https://www.googleapis.com/drive/v3/files/"+id+"?alt=media")).text(); }
+/** 收集手機上的資料 */
+async function gbSnapshot(){
+  var cards=await lAll("cards"), logs=await lAll("logs"), blobs=[];
+  cards.forEach(function(r){ [r.c["照片ID"],r.c["背面照片ID"]].forEach(function(b){ if(b) blobs.push(b); }); });
+  logs.forEach(function(l){ if(l.audio) blobs.push(l.audio); (l.imgs||[]).forEach(function(b){ blobs.push(b); }); });
+  return { app:"超級業務名片王", v:1, account:localAcc(), at:lNow(), groups:await lGroups(),
+    cards:cards.map(function(r){ return {id:r.id, c:r.c}; }), logs:logs.map(function(l){ var o=Object.assign({},l); delete o.k; delete o.acc; return o; }), blobs:blobs };
+}
+/** 備份(增量:照片只傳沒傳過的) */
+async function gbBackup(interactive){
+  if(!gbOn() || GB.busy) return;
+  GB.busy=true; renderGb("備份中…");
+  try{
+    await gbToken(interactive);
+    var folder=await gbFolder(), snap=await gbSnapshot();
+    var done={}; try{ done=JSON.parse(ls(gbKey("blobs"))||"{}"); }catch(e){}
+    var todo=snap.blobs.filter(function(b){ return !done[b]; });
+    for(var i=0;i<todo.length;i++){
+      renderGb("上傳照片 "+(i+1)+"/"+todo.length);
+      var u=await lBlobGet(todo[i]); if(u==null) continue;
+      done[todo[i]]=await gbUpload(todo[i]+".dat",folder,u);
+      ls(gbKey("blobs"),JSON.stringify(done));
+    }
+    snap.blobFiles={}; snap.blobs.forEach(function(b){ if(done[b]) snap.blobFiles[b]=done[b]; });
+    var idx=ls(gbKey("index"))||((await gbFind("索引_"+localAcc()+".json",folder))||{}).id||"";
+    idx=await gbUpload("索引_"+localAcc()+".json",folder,JSON.stringify(snap),idx||null);
+    ls(gbKey("index"),idx); ls(gbKey("at"),lNow()); ls(gbKey("pending"),null);
+    renderGb();
+  }catch(e){
+    ls(gbKey("pending"),"1");
+    renderGb(e.message==="need-tap" ? "" : "備份失敗:"+e.message);
+  }
+  GB.busy=false;
+}
+/** 資料一有變動就排程備份(5 秒內多次修改只備份一次);權杖過期 → 顯示「點一下備份」 */
+function backupSoon(){
+  if(!gbOn()) return;
+  GB.empty=false; ls(gbKey("pending"),"1"); renderGb();
+  if(!gbLinked()) return;
+  clearTimeout(GB.timer); GB.timer=setTimeout(function(){ gbBackup(false); },5000);
+}
+/** 從 Google 雲端還原到這支手機(會覆蓋手機上同 ID 的資料,不會刪掉手機上多的) */
+async function gbRestore(){
+  if(!gbOn()) return;
+  if(!confirm("從你的 Google 雲端還原名片到這支手機?\n(同一張名片以雲端備份為準,手機上多的名片會保留)")) return;
+  try{
+    renderGb("尋找備份…"); await gbToken(true);
+    var folder=await gbFolder(), f=await gbFind("索引_"+localAcc()+".json",folder);
+    if(!f){ toast("你的 Google 雲端裡還沒有這個帳號的備份"); renderGb(); return; }
+    var snap=JSON.parse(await gbDownload(f.id)), files=snap.blobFiles||{}, ids=Object.keys(files), done={};
+    for(var i=0;i<ids.length;i++){ renderGb("還原照片 "+(i+1)+"/"+ids.length); await lBlobPut(ids[i], await gbDownload(files[ids[i]])); done[ids[i]]=files[ids[i]]; }
+    for(var j=0;j<(snap.cards||[]).length;j++) await lPut("cards",{id:snap.cards[j].id, c:snap.cards[j].c});
+    for(var k=0;k<(snap.logs||[]).length;k++){ var l=Object.assign({},snap.logs[k]); await lPut("logs",l); }
+    if(snap.groups) await lKvPut("groups",snap.groups);
+    ls(gbKey("blobs"),JSON.stringify(done)); ls(gbKey("index"),f.id); ls(gbKey("at"),snap.at||lNow()); ls(gbKey("pending"),null);
+    S.cards=[]; cacheClear && cacheClear(); await syncList(true); renderGb(); sfx("success");
+    toast("✅ 已從 Google 雲端還原 "+(snap.cards||[]).length+" 張名片");
+  }catch(e){ renderGb(e.message==="need-tap"?"":"還原失敗:"+e.message); }
+}
+/** 手機上沒有任何名片(換新手機/重裝)→ 狀態列改成提示「從 Google 雲端還原」 */
+async function gbOfferRestore(){
+  if(!gbOn()) return;
+  try{ GB.empty=(await lAll("cards")).length===0; }catch(e){ GB.empty=false; }
+  renderGb();
+}
+/** 主畫面上的備份狀態列 */
+function renderGb(msg){
+  var bar=$("gbBar"); if(!bar) return;
+  if(!gbOn()){ bar.classList.add("hide"); return; }
+  var linked=gbLinked(), pending=ls(gbKey("pending"))==="1", at=ls(gbKey("at"));
+  var tokOk=GB.tok && Date.now()<GB.exp-60000;
+  var txt, btn="";
+  if(msg){ txt="☁️ "+msg; }
+  else if(GB.empty && !pending){ txt="☁️ 換新手機?可從你的 Google 雲端還原名片"; btn="從雲端還原"; }
+  else if(!linked){ txt="☁️ 名片只存在這支手機,建議連結你的 Google 雲端自動備份"; btn="連結 Google 雲端"; }
+  else if(pending && !tokOk){ txt="☁️ 有新資料還沒備份"; btn="點一下備份"; }
+  else if(pending){ txt="☁️ 即將自動備份…"; }
+  else { txt="☁️ 已自動備份到你的 Google 雲端"+(at?"("+at.slice(5,16)+")":""); }
+  bar.innerHTML='<span>'+esc(txt)+'</span>'+(btn?'<button type="button" id="btnGb">'+btn+'</button>':'');
+  bar.classList.remove("hide");
+  bar.classList.toggle("warn", !!btn);
+  var b=$("btnGb"); if(b) b.onclick=(btn==="從雲端還原") ? gbRestore : function(){ gbBackup(true); };
+}
+
 async function post(body){
   if(isLocalBook() && LOCAL_ACTIONS[body.action]) return localPost(body);
   return postRemote(body);
@@ -1286,6 +1435,19 @@ function useHostToken(acc, tok, name){
   b.unshift(nb); saveBooks(b);
   ls("sc_book",nb.id); ls("sc_gas",HOST_URL); ls("sc_code",tok); S.code=tok; ls("sc_sheet",null);
   S.cards=[]; S.syncAt=""; S.fullAt=0; S.groups=[]; renderBookName();
+}
+/** 忘記密碼:輸入 Email → 後台查到帳號就自動寄新密碼(用新密碼登入前,舊密碼仍可用) */
+async function forgotPw(e){
+  if(e) e.preventDefault();
+  var em=prompt("請輸入註冊時的 Email,系統會把新密碼寄給你:", ($("hAcc").value||"").trim());
+  if(em==null) return; em=em.trim().toLowerCase();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ toast("Email 格式不對"); return; }
+  $("loginMsg").textContent="寄送中…";
+  try{
+    var r=await postTo(HOST_URL,"",{action:"forgot", email:em});
+    $("loginMsg").textContent=r.ok ? "📧 "+r.msg : (r.error||"寄送失敗");
+    if(r.ok){ $("hAcc").value=em; $("hPw").value=""; sfx("success"); }
+  }catch(err){ $("loginMsg").textContent="連線失敗,請稍後再試"; }
 }
 async function hostLogin(){
   var acc=$("hAcc").value.trim().toLowerCase(), pw=$("hPw").value;
@@ -1342,7 +1504,7 @@ function askUpgrade(msg){ if(confirm((msg||"試用版最多 "+S.limit+" 張名�
 async function refreshPlan(){
   var c=curBook(); if(!c||!c.host){ S.plan=""; S.limit=0; renderTrialBar(); return; }
   try{ var p=await post({action:"ping"}); if(p.ok){ S.plan=p.plan||""; S.limit=p.limit||0; ls("sc_ai",p.ai?"1":"0"); } }catch(e){}
-  renderTrialBar();
+  renderTrialBar(); renderGb(); gbOfferRestore();
 }
 
 /* ===== 購買終身版(綠界)→ 付款完成自動開帳號、直接登入 ===== */
@@ -1382,7 +1544,7 @@ async function checkBuyBack(){
         sfx("welcome"); ls("sc_buy",null);
         box.innerHTML='<div class="buydone"><div style="font-size:48px">🎉</div><h3>付款成功,帳號已開通!</h3>'+
           '<div class="acc">帳號:<b>'+esc(r.sc.acc)+'</b><br>'+(r.sc.pw?'密碼:<b style="letter-spacing:2px">'+esc(r.sc.pw)+'</b>':'已升級終身版,<b>密碼和資料都不變</b>')+'</div>'+
-          '<p style="font-size:13.5px;color:#666">請截圖或記下密碼'+(r.sc.mailed?',我們也已寄到你的 Email':'')+'。之後換手機,用這組帳號密碼登入即可。</p>'+
+          '<p style="font-size:13.5px;color:#666">請截圖或記下密碼'+(r.sc.mailed?',我們也已寄到你的 Email':'')+'。換手機時用這組帳號密碼登入;名片存在手機裡,請先用「匯入 / 匯出」下載完整備份再換。</p>'+
           '<button class="btn" id="btnBuyStart">開始使用</button></div>';
         $("btnBuyStart").onclick=function(){ useHostToken(r.sc.acc, r.sc.tok, "我的名片簿"); S.plan="終身"; S.limit=0; $("vBuyDone").classList.add("hide"); post({action:"ping"}).then(function(p){ if(p.ok){ ls("sc_ai",p.ai?"1":"0"); } enter(); }).catch(function(){ enter(); }); };
         return true;
@@ -1410,6 +1572,7 @@ async function enter(){
   }
   await qRestore();
   syncList(false);
+  gbOfferRestore();
   refreshPlan();
 }
 /* ===== 版本 ===== */
@@ -1633,10 +1796,10 @@ async function save(){
     if(qid) qRemove(qid);
     // 新名片存好 → iPhone 自動跳「新增聯絡人」,確認後按 ✓ 即可(☰ 可關閉)
     var vc = (!S.cur.id && autoContactOn() && isIOS()) ? (function(){ var g=Object.assign({},f); g["縮圖"]=(S.cur.thumb&&String(S.cur.thumb).indexOf("data:")===0)?S.cur.thumb:""; return toVcard(g,true)+"\r\n"; })() : "";
-    renderList(); closeEdit(); toast(vc ? "✅ 已存到雲端。接著:往下滑按「新增聯絡人」→ 右上角 ✓" : "✅ 已存到 Google 雲端");
+    renderList(); closeEdit(); toast(vc ? "✅ 已儲存。接著:往下滑按「新增聯絡人」→ 右上角 ✓" : (isLocalBook() ? "✅ 已存在這支手機" : "✅ 已存到 Google 雲端"));
     if(vc) setTimeout(function(){ openContactSheet(vc); },350);
   }catch(e){ if(/試用版最多/.test(e.message)) askUpgrade(e.message); else toast("儲存失敗:"+e.message); }
-  b.disabled=false; setLabel(b,"儲存到雲端");
+  b.disabled=false; setLabel(b,"儲存名片");
 }
 
 async function del(){
@@ -1657,7 +1820,7 @@ function camSupported(){ return !!(navigator.mediaDevices && navigator.mediaDevi
 /** mode: single=單張掃描、batch=批量連拍、back=拍背面 */
 async function openCam(mode){
   if(!camSupported()){ fallbackPick(mode); return; }
-  CAM.mode=mode; CAM.count=0; CAM.armed=true; CAM.still=0; CAM.prev=null; CAM.lastSig=null; CAM.busy=false;
+  CAM.mode=mode; CAM.count=0; CAM.armed=true; CAM.still=0; CAM.prev=null; CAM.lastSig=null; CAM.busy=false; CAM.mo=null; CAM.pk=0; CAM.calm=0;
   try{ CAM.auto = ls("sc_camauto")!=="0"; CAM.portrait = ls("sc_camport")==="1"; }catch(e){}
   setCamMode(mode);
   $("camCount").textContent=""; renderCamBtns();
@@ -1764,19 +1927,41 @@ function camTick(){
   if(CAM.mode==="multi"){ camTickMulti(m); return; }
   // 拍過一張後,要等名片換掉(畫面明顯變化)才再拍,避免同一張連拍
   if(!CAM.armed){
-    if(sigDiff(m.sig,CAM.lastSig)>18 || m.motion>12){ CAM.armed=true; }
+    // 手晃也會讓畫面差一點 → 要「明顯換了/拿走名片」連續 2 格才重新準備,避免同一張拍兩次
+    CAM.rearm = (sigDiff(m.sig,CAM.lastSig)>24 || m.motion>20) ? (CAM.rearm||0)+1 : 0;
+    if(CAM.rearm>=2){ CAM.armed=true; CAM.rearm=0; CAM.calm=0; CAM.still=0; }
     hint(CAM.mode==="batch" ? ("已拍 "+CAM.count+" 張,換下一張"+($("qDual").checked && CAM.count%2===1 ? "(翻背面)" : "")) : "✓ 已拍下"); prog(0); return;
   }
-  var present = m.inOut>14 || m.std>26;
-  var steady = m.motion<4.5, sharp = m.sharp>60;
-  if(!present){ CAM.still=0; hint("把名片放進框內"); prog(0); ready(false); return; }
-  if(!steady){ CAM.still=0; hint("保持不動…"); prog(0); ready(false); return; }
-  if(!sharp){ CAM.still=0; hint("對焦中,稍微拉遠一點"); prog(0); ready(false); return; }
-  CAM.still++; ready(true); prog(CAM.still/CAM_NEED);
+  var g=camGate(m);
+  if(!g.present){ hint("把名片放進框內"); prog(0); ready(false); return; }
+  if(g.state!=="ok"){ hint(g.state==="move" ? "保持不動…" : "對焦中,稍微拉遠一點"); prog(CAM.still/CAM_NEED); ready(false);
+    if(g.force && CAM.auto){ hint("拍攝中…"); camShoot(); }
+    return; }
+  ready(true); prog(CAM.still/CAM_NEED);
   if(CAM.still===1) sfx("ready");
   if(!CAM.auto){ hint("可以按快門了"); return; }
   hint("拍攝中…");
-  if(CAM.still>=CAM_NEED) camShoot();
+  if(CAM.still>=CAM_NEED || g.force) camShoot();
+}
+/* v1.43 自動拍判斷(實機手會微晃、對焦會呼吸,舊版一格不合格就歸零 → 永遠拍不下去):
+   ・晃動用平滑值(EMA),門檻放寬;
+   ・清晰度改成「跟剛剛最清楚的那一刻比」,素色名片也能過;
+   ・偶爾一格不合格只扣分、不歸零;
+   ・名片在框內、大致不動超過 2 秒 → 直接拍(保底),再交給修邊。 */
+function camGate(m){
+  var now=Date.now(), dt=CAM.gT ? Math.min(400,now-CAM.gT) : 150; CAM.gT=now;
+  if(m.motion<99) CAM.mo = CAM.mo==null ? m.motion : CAM.mo*0.5+m.motion*0.5;   // 第一格沒有前一張可比,不算
+  var mo = CAM.mo==null ? 99 : CAM.mo;
+  CAM.pk = Math.max(m.sharp, (CAM.pk||0)*0.985);
+  var present = m.inOut>12 || m.std>22;
+  if(!present){ CAM.still=0; CAM.calm=0; return {present:false}; }
+  // 真正影響照片的是「糊不糊」,不是位移幾像素 → 晃動門檻放寬,清晰度跟最近最清楚的一刻比
+  var steady = mo<8, sharpOk = m.sharp>45 || (CAM.pk>12 && m.sharp>=CAM.pk*0.6);
+  CAM.calm = mo<12 ? (CAM.calm||0)+dt : Math.max(0,(CAM.calm||0)-2*dt);   // 偶爾晃一下只扣時間,不歸零
+  var force = CAM.calm>=2000 && sharpOk;   // 保底:2 秒內大致沒動,挑清楚的那一格直接拍
+  if(steady && sharpOk){ CAM.still++; return {present:true, state:"ok", force:force}; }
+  CAM.still = mo<12 ? Math.max(0,CAM.still-1) : 0;
+  return {present:true, state: steady ? "focus" : "move", force:force};
 }
 function toggleCamDbg(){
   var n=(toggleCamDbg.n||0)+1, now=Date.now(); if(now-(toggleCamDbg.t||0)>800) n=1; toggleCamDbg.n=n; toggleCamDbg.t=now;
@@ -1797,7 +1982,7 @@ async function camShoot(){
   cx.drawImage($("camVideo"),r.x,r.y,r.w,r.h,0,0,c.width,c.height);
   var fl=$("camFlash"); fl.classList.add("on"); setTimeout(function(){fl.classList.remove("on");},60);
   sfx("shutter");
-  CAM.count++; CAM.armed=false; CAM.lastSig=CAM.m&&CAM.m.sig; CAM.still=0; prog(0);
+  CAM.count++; CAM.armed=false; CAM.lastSig=CAM.m&&CAM.m.sig; CAM.still=0; CAM.calm=0; prog(0);
   if(batch){
     var q=smartQuad(c,expOf(c,0.06)), out=warpQuad(c,q);   // 批量不停下來修邊:用引導框位置找四角自動拉正
     qAdd([await canvasFile(out)]);
@@ -1902,14 +2087,18 @@ function camTickMulti(m){
   c.width=Math.round(r.w*k); c.height=Math.round(r.h*k); c.getContext("2d").drawImage($("camVideo"),r.x,r.y,r.w,r.h,0,0,c.width,c.height);
   var qs=multiDetect(c,SW); drawMultiOverlay(qs,r,k);
   if(!CAM.armed){
-    if(sigDiff(m.sig,CAM.lastSig)>18 || m.motion>12) CAM.armed=true;
+    CAM.rearm = (sigDiff(m.sig,CAM.lastSig)>24 || m.motion>20) ? (CAM.rearm||0)+1 : 0;
+    if(CAM.rearm>=2){ CAM.armed=true; CAM.rearm=0; CAM.calm=0; CAM.still=0; }
     hint("已拍 "+CAM.count+" 張,換下一批名片"); prog(0); return;
   }
-  if(!qs.length){ CAM.still=0; hint("把名片平放在框內(最多 8 張,間隔約 2 公分,深色桌面最好)"); prog(0); ready(false); return; }
-  if(qs.length!==CAM.lastN){ CAM.still=0; CAM.lastN=qs.length; }
-  if(m.motion>=4.5){ CAM.still=0; hint("偵測到 "+qs.length+" 張,保持不動…"); prog(0); ready(false); return; }
-  if(m.sharp<35){ CAM.still=0; hint("偵測到 "+qs.length+" 張,對焦中…"); prog(0); ready(false); return; }
-  CAM.still++; ready(true); prog(CAM.still/(CAM_NEED+2));
+  // 偵測張數在實機會一格一格跳動:連續 3 格都沒找到才歸零;張數改變只扣分
+  if(!qs.length){ CAM.miss=(CAM.miss||0)+1; if(CAM.miss>=3){ CAM.still=0; CAM.calm=0; hint("把名片平放在框內(最多 8 張,間隔約 2 公分,深色桌面最好)"); prog(0); ready(false); } return; }
+  CAM.miss=0;
+  if(qs.length!==CAM.lastN){ CAM.still=Math.max(0,CAM.still-2); CAM.lastN=qs.length; }
+  var gm=camGate({inOut:99, std:99, motion:m.motion, sharp:m.sharp});
+  if(gm.state!=="ok" && !gm.force){ hint("偵測到 "+qs.length+" 張,"+(gm.state==="move"?"保持不動…":"對焦中…")); prog(CAM.still/(CAM_NEED+2)); ready(false); return; }
+  ready(true); prog(CAM.still/(CAM_NEED+2));
+  if(gm.force && CAM.auto){ hint("偵測到 "+qs.length+" 張,拍攝中…"); camShootMulti(); return; }
   if(CAM.still===1) sfx("ready");
   if(!CAM.auto){ hint("偵測到 "+qs.length+" 張,可以按快門了"); return; }
   hint("偵測到 "+qs.length+" 張,拍攝中…");
@@ -1922,7 +2111,7 @@ async function camShootMulti(){
   c.width=Math.round(r.w*sc); c.height=Math.round(r.h*sc);
   c.getContext("2d").drawImage($("camVideo"),r.x,r.y,r.w,r.h,0,0,c.width,c.height);
   var fl=$("camFlash"); fl.classList.add("on"); setTimeout(function(){fl.classList.remove("on");},60); sfx("shutter");
-  CAM.armed=false; CAM.lastSig=CAM.m&&CAM.m.sig; CAM.still=0; prog(0);
+  CAM.armed=false; CAM.lastSig=CAM.m&&CAM.m.sig; CAM.still=0; CAM.calm=0; prog(0);
   var n=await addMultiFromCanvas(c);
   if(n){ CAM.count+=n; hint("✓ 已加入 "+n+" 張,辨識中"); }
   else hint("沒找到名片:請平放、彼此分開,換深色桌面再試");
@@ -2184,7 +2373,7 @@ async function recropCurrent(){
     var f=finalCanvas(out), big=f.toDataURL("image/jpeg",0.88), th=shrink(out,240,0.6);
     if(side==="b"){ c.backImage=big.split(",")[1]; c.backThumb=th; c.backSrc=big; }
     else{ c.image=big.split(",")[1]; c.thumb=th; c.frontSrc=big; }
-    renderSides(side); toast(c.id?"✅ 已修邊,按「儲存到雲端」才會更新":"✅ 已修邊");
+    renderSides(side); toast(c.id?"✅ 已修邊,按「儲存名片」才會更新":"✅ 已修邊");
   }});
 }
 
@@ -3594,7 +3783,7 @@ function nmSaveNote(){
   var el=$("form").querySelector('[data-k="備註"]'); if(!el) return;
   var o=NM.last, sc=o.scores||{}, line="【姓名學】"+o.P.type+"|姓名 "+sc.person+" 分"+(sc.pair!=null?"|配對 "+sc.pair+" 分":"")+";與我:"+(o.adv?o.adv.head:"—")+"。"+(o.summary||"");
   el.value=(el.value?el.value+"\n":"")+line; $("vName").classList.add("hide");
-  toast("✅ 已加到備註,記得按「儲存到雲端」");
+  toast("✅ 已加到備註,記得按「儲存名片」");
 }
 
 /* ===== 排序:注音 / 拼音 / 群組 / 最近新增(+ 右側快速索引) ===== */
@@ -4157,8 +4346,9 @@ function openExport(){
   $("xFilt").textContent="目前篩選:"+q+"("+n+" 張)";
   $("xFiltRow").classList.toggle("hide",!q);
   document.querySelector('input[name="xScope"][value="'+(q?"filt":"all")+'"]').checked=true;
+  $("xSheetBox").classList.toggle("hide",isLocalBook());   // 客戶名片只在手機,沒有雲端試算表
   var su=ls("sc_sheet"); $("btnSheet").classList.toggle("hide",!su); if(su) $("btnSheet").href=su;
-  if(!su) post({action:"ping"}).then(function(r){ if(r.sheetUrl){ ls("sc_sheet",r.sheetUrl); $("btnSheet").href=r.sheetUrl; $("btnSheet").classList.remove("hide"); } }).catch(function(){});
+  if(!su && !isLocalBook()) post({action:"ping"}).then(function(r){ if(r.sheetUrl){ ls("sc_sheet",r.sheetUrl); $("btnSheet").href=r.sheetUrl; $("btnSheet").classList.remove("hide"); } }).catch(function(){});
   $("vExport").classList.remove("hide");
 }
 function exportCards(){
@@ -4586,7 +4776,7 @@ async function geoFillMissing(){
 }
 
 /* ===== 事件 ===== */
-$("btnLogin").onclick=login; $("btnHLogin").onclick=hostLogin; $("btnBuy").onclick=openBuy; $("btnTrial").onclick=openTrial; $("btnTrialBack").onclick=function(){ $("vTrial").classList.add("hide"); }; $("btnTrialGo").onclick=trialGo; $("btnBuyBack").onclick=function(){ $("vBuy").classList.add("hide"); }; $("btnBuyPay").onclick=buyPay; $("hPw").addEventListener("keydown",function(e){ if(e.key==="Enter") hostLogin(); }); $("btnChangePw").onclick=changePw;
+$("btnLogin").onclick=login; $("btnHLogin").onclick=hostLogin; $("btnBuy").onclick=openBuy; $("btnTrial").onclick=openTrial; $("btnTrialBack").onclick=function(){ $("vTrial").classList.add("hide"); }; $("btnTrialGo").onclick=trialGo; $("btnBuyBack").onclick=function(){ $("vBuy").classList.add("hide"); }; $("btnBuyPay").onclick=buyPay; $("hPw").addEventListener("keydown",function(e){ if(e.key==="Enter") hostLogin(); }); $("btnChangePw").onclick=changePw; $("lnkForgot").onclick=forgotPw; $("btnGbNow").onclick=function(){ gbBackup(true); }; $("btnGbRestore").onclick=gbRestore;
 $("code").addEventListener("keydown",function(e){if(e.key==="Enter")login();});
 $("btnLogout").onclick=logout;
 $("btnReload").onclick=loadList;
@@ -4654,11 +4844,12 @@ function closeMenu(){ $("menu").classList.add("hide"); }
 $("btnMenu").onclick=function(e){
   e.stopPropagation(); var m=$("menu");
   $("btnChangePw").classList.toggle("hide",!(curBook()||{}).host);
+  $("btnGbNow").classList.toggle("hide",!gbOn()); $("btnGbRestore").classList.toggle("hide",!gbOn());
   m.style.top=(document.querySelector("#vMain header").getBoundingClientRect().bottom+4)+"px";
   m.classList.toggle("hide");
 };
 document.addEventListener("click",function(e){ if(!e.target.closest("#menu")) closeMenu(); });
-["btnExport","btnDups","btnReload","btnLogout","btnVer","btnTheme","btnBooks","btnSound","btnFest","btnLang","btnAutoContact","btnChangePw","btnMyCard","btnNameMenu"].forEach(function(id){ $(id).addEventListener("click",closeMenu); });
+["btnExport","btnDups","btnReload","btnLogout","btnVer","btnTheme","btnBooks","btnSound","btnFest","btnLang","btnAutoContact","btnChangePw","btnGbNow","btnGbRestore","btnMyCard","btnNameMenu"].forEach(function(id){ $(id).addEventListener("click",closeMenu); });
 $("chips").addEventListener("click",function(e){
   if(e.target.closest("[data-gadd]")){ openGroups(); return; }
   var b=e.target.closest("[data-tag]"); if(!b) return; S.ftag=b.dataset.tag; renderList();
