@@ -785,6 +785,13 @@ function setPOrganic(v){
 }
 
 function custByProspect(id){ return customers.find(c=>c.fromProspect===id); }
+// 在「表格分析」填過的客戶輪廓(同一台裝置),客戶卡一併顯示
+function dashProfile(id){ const all=LS.get('agrcrm_v2',{}); const c=all[id.slice(1)]||all['crmlist_CL'+id]||all['crmlist_'+id]; if(!c) return '';
+  const F=[['leader','負責人/聯絡人'],['phone','電話'],['crop','主要作物'],['scale','種植規模'],['brand','使用品牌'],['form','性狀'],['spec','規格'],['item','品目'],['price','單價'],['usage','用量'],['fee','年肥料金額'],['pay','票期'],['delivery','運送'],['warehouse','倉庫'],['store','可屯包數'],['offer','優惠條件'],['decider','決策者與習慣']];
+  let r=''; F.forEach(([k,t])=>{ if(c[k]) r+=drow(t, k==='phone'?telLink(c[k]):esc(c[k])); });
+  if((c.months||[]).length) r+=drow('用肥月份', c.months.map(m=>m+'月').join('、')); if((c.tags||[]).length) r+=drow('標籤', esc(c.tags.join('、')));
+  (c.comps||[]).forEach(x=>{ r+=drow('競品', esc([x.brand,x.form,x.spec,x.price,x.terms].filter(Boolean).join(' '))); });
+  return r?`<div class="sec-title"><span class="bar"></span>我填的客戶輪廓</div><div class="card">${r}</div>`:''; }
 function viewProspect(id){
   const p=SEED.find(x=>x.id===id); if(!p) return;
   const o=overlay[id]||{}; const di=dueInfo(o);
@@ -809,19 +816,21 @@ function viewProspect(id){
   if(p.brand) h+=drow('使用品牌', esc(p.brand));
   if(p.ingredient) h+=drow('原料', esc(p.ingredient));
   if(p.spec) h+=drow('規格', esc(p.spec));
-  if(p.notes) h+=drow('備註', esc(p.notes));
+  if(p.notes) h+=drow('名單資訊', esc(p.notes));
   h+=`</div>`;
+  h+=dashProfile(id);
 
   // 拜訪管理
   h+=`<div class="sec-title"><span class="bar"></span>拜訪管理</div><div class="card">`;
-  h+=`<div class="field"><label>拜訪頻率（天）— 設定後自動排下次拜訪</label>
-      <input type="number" id="p-freq" min="1" placeholder="例如 30" value="${o.freq||''}"></div>`;
+  h+=`<div class="field-2"><div class="field"><label>聯絡狀態</label><select id="p-st"><option value="">自動（依拜訪紀錄）</option>${['已聯絡','跟進中','已成交','婉拒'].map(s=>`<option ${o.st===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div class="field"><label>拜訪頻率（天）</label><input type="number" id="p-freq" min="1" placeholder="例如 30" value="${o.freq||''}"></div></div>`;
+  h+=`<div class="field"><label>備註</label><textarea id="p-note" rows="2" placeholder="需求、用肥習慣、田區位置…">${esc(o.note||'')}</textarea></div>`;
   h+=`<div class="field-2">
       <div class="field"><label>上次拜訪日</label>${rocDateInput('p-last',o.last)}</div>
       <div class="field"><label>下次拜訪日</label>${rocDateInput('p-next',o.next)}</div></div>`;
   if(p.address&&!o.dropped) h+=`<div class="btn-row" style="margin-bottom:8px">${(smartCfg.picks||[]).some(x=>x.key===pkP(p))?`<button class="btn btn-out" style="color:var(--green);border-color:var(--green)" onclick="closeModal();go('route')">✅ 已在排路線 → 前往</button>`:`<button class="btn btn-pri" onclick="routeAskDay('prosp','${id}')">🗓 加入排路線（選哪天去）</button>`}</div>`;
   h+=`<div class="btn-row"><button class="btn btn-out" onclick="visitForm('prosp','${id}')">📍 記錄拜訪</button>
-      <button class="btn btn-gray" onclick="saveProspectSchedule('${id}')">儲存排程</button></div>`;
+      <button class="btn btn-gray" onclick="saveProspectSchedule('${id}')">💾 儲存</button></div>`;
   h+=`</div>`;
 
   // 種植・用肥情報
@@ -1177,7 +1186,9 @@ function saveProspectSchedule(id){
   o.freq = $('#p-freq').value ? +$('#p-freq').value : null;
   o.last = $('#p-last').value || o.last;
   o.next = $('#p-next').value || (o.last&&o.freq?addDays(o.last,o.freq):o.next);
-  overlay[id]=o; saveOverlay(); toast('已儲存排程'); viewProspect(id); render();
+  if($('#p-st')){ if($('#p-st').value) o.st=$('#p-st').value; else delete o.st; }
+  if($('#p-note')){ const n=$('#p-note').value.trim(); if(n) o.note=n; else delete o.note; }
+  overlay[id]=o; saveOverlay(); toast('已儲存'); viewProspect(id); render();
 }
 function logProspectVisit(id){
   const o = overlay[id]||{}; const t=todayStr();
@@ -2389,7 +2400,9 @@ function renderSettings(){
   h+=drow('本機資料量', size+' KB');
   h+=`</div>`;
   h+=`<div class="sec-title"><span class="bar"></span>備份與還原</div><div class="card">`;
-  h+=`<div class="btn-row" style="margin-top:0"><button class="btn btn-pri" onclick="exportJSON()">⬇️ 匯出備份 (JSON)</button></div>`;
+  { const lb=[localStorage.getItem('crm_last_backup')||'',localStorage.getItem('crm_gdrive_last')||''].sort().pop(); h+=drow('上次備份', lb?new Date(lb).toLocaleString('zh-TW',{hour12:false}):'還沒備份過'); }
+  h+=`<div class="btn-row" style="margin-top:8px"><button class="btn btn-pri" onclick="exportJSON()">⬇️ 匯出備份 (JSON)</button></div>`;
+  h+=`<div class="hint" style="margin-top:6px;color:var(--muted);font-size:11px">一份檔案包含：客戶、拜訪紀錄、農會客戶卡、自建客戶、客戶輪廓、青農聯誼會、競品、待排清單與庶務。</div>`;
   h+=`<div class="btn-row"><button class="btn btn-out" onclick="exportCSV()">📊 匯出客戶 (CSV/Excel)</button></div>`;
   h+=`<div class="btn-row"><button class="btn btn-gray" onclick="document.getElementById('imp').click()">⬆️ 匯入還原 (JSON)</button></div>`;
   h+=`<input type="file" id="imp" accept="application/json,.json" style="display:none" onchange="importJSON(this)">`;
@@ -2439,12 +2452,18 @@ function download(name, content, type){
   const blob=new Blob([content],{type}); const url=URL.createObjectURL(blob);
   const a=document.createElement('a'); a.href=url; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-function backupBundle(){ return {ver:2, exported:new Date().toISOString(), customers, overlay, competitors, soldier, prospects:customProspects, extraRecords:_extraRec, faCrm:LS.get('crm_fa',{}), routeInbox:smartCfg.picks||[], weekTasks:weekCfg.wtasks||{}}; }
+function backupBundle(){ return {ver:2, exported:new Date().toISOString(), customers, overlay, competitors, soldier, prospects:customProspects, extraRecords:_extraRec, faCrm:LS.get('crm_fa',{}), dash:{crm:LS.get('agrcrm_v2',{}),custom:LS.get('agr_custom_v1',{}),unions:LS.get('unions_v1',[])}, routeInbox:smartCfg.picks||[], weekTasks:weekCfg.wtasks||{}}; }
 // 備份新欄位還原(農會客戶卡/待排清單/庶務)
-function restoreExtras(d,merge){ try{ if(d.faCrm&&typeof d.faCrm==='object') LS.set('crm_fa', merge?Object.assign(LS.get('crm_fa',{}),d.faCrm):d.faCrm); if(Array.isArray(d.routeInbox)){ const ks=new Set((smartCfg.picks||[]).map(x=>x.key)); smartCfg.picks=merge?(smartCfg.picks||[]).concat(d.routeInbox.filter(x=>!ks.has(x.key))):d.routeInbox; savePicks(); } if(d.weekTasks&&typeof d.weekTasks==='object'){ weekCfg.wtasks=merge?Object.assign(weekCfg.wtasks||{},d.weekTasks):d.weekTasks; weekSaveTasks(); } }catch(e){ console.log('restoreExtras',e); } }
+function restoreDash(x,merge){ if(!x||typeof x!=='object') return;   // 農業儀表板的客戶輪廓/自建客戶/青農聯誼會
+  if(x.crm&&typeof x.crm==='object') LS.set('agrcrm_v2', merge?Object.assign(LS.get('agrcrm_v2',{}),x.crm):x.crm);
+  const byId=(a,b)=>{ const m=new Map((a||[]).map(o=>[o.id,o])); (b||[]).forEach(o=>{ if(o&&o.id) m.set(o.id,o); }); return [...m.values()]; };
+  if(x.custom&&typeof x.custom==='object'){ const c=merge?LS.get('agr_custom_v1',{}):{}; Object.keys(x.custom).forEach(k=>{ c[k]=merge?byId(c[k],x.custom[k]):x.custom[k]; }); LS.set('agr_custom_v1',c); }
+  if(Array.isArray(x.unions)&&x.unions.length) LS.set('unions_v1', merge?byId(LS.get('unions_v1',[]),x.unions):x.unions);
+}
+function restoreExtras(d,merge){ try{ restoreDash(d.dash,merge); if(d.faCrm&&typeof d.faCrm==='object') LS.set('crm_fa', merge?Object.assign(LS.get('crm_fa',{}),d.faCrm):d.faCrm); if(Array.isArray(d.routeInbox)){ const ks=new Set((smartCfg.picks||[]).map(x=>x.key)); smartCfg.picks=merge?(smartCfg.picks||[]).concat(d.routeInbox.filter(x=>!ks.has(x.key))):d.routeInbox; savePicks(); } if(d.weekTasks&&typeof d.weekTasks==='object'){ weekCfg.wtasks=merge?Object.assign(weekCfg.wtasks||{},d.weekTasks):d.weekTasks; weekSaveTasks(); } }catch(e){ console.log('restoreExtras',e); } }
 function exportJSON(){
   download(`客戶管理備份_${todayStr()}.json`, JSON.stringify(backupBundle()), 'application/json');
-  toast('已匯出備份');
+  localStorage.setItem('crm_last_backup', new Date().toISOString()); toast('已匯出備份'); if(tab==='settings') renderSettings();
 }
 function exportCSV(){
   const cols=[['sysno','系統編號'],['name','名稱'],['type','類型'],['grade','分級'],['inactive','停用'],['phone','電話'],['contact','聯絡人'],['address','通訊地址'],['regAddress','戶籍地址'],['taxid','統編'],['idno','身分證'],['birth','生日'],['filedDate','建檔日期'],['checkPeriod','票期'],['invoiceType','發票形式'],['creditLimit','額度(萬元)'],['mortgageSet','有無設定抵押'],['mortgageType','抵押動產/不動產'],['mortgageAmount','抵押金額(萬元)'],['fertRegions','使用肥料區域'],['salesRegions','經銷區域'],['plantArea','種植面積'],['crops','作物類別'],['fertTons','年用肥噸數'],['fertMonths','用肥月份'],['products','產品報價'],['rivals','競品肥料'],['conditions','其他條件'],['truck','運送車輛'],['deliveryTime','送貨時間'],['mapLocations','位置資訊'],['freq','拜訪頻率'],['next','下次拜訪'],['notes','備註']];
@@ -2924,8 +2943,7 @@ function renderRoute(){
   // ── 今日行程（讀已寫入存檔）──
   h+=`<div id="route-today">${renderTodayCard()}</div>`;
   // ── 當日規劃設定 ──
-  const wk=weekCfg.view!=='day';
-  h+=`<div class="wdays" style="margin:8px 0 2px"><button type="button" class="chip ${wk?'on':''}" onclick="setRouteView('week')">🗓 一週排程</button><button type="button" class="chip ${wk?'':'on'}" onclick="setRouteView('day')">📅 單日路線</button></div>`;
+  const wk=true;
   h+=`<div class="sec-title" style="margin-top:6px"><span class="bar"></span>${wk?'一週路線規劃':'當日路線規劃'}</div>`;
   h+=`<div class="card">`;
   if(wk){
@@ -2958,9 +2976,6 @@ function renderRoute(){
   if(wk){
     h+=`<div class="btn-row"><button class="btn btn-pri" onclick="planWeekly()">🗓 產生一週路線</button></div>`;
     h+=`<div id="week-result">${weekCfg.wplan?renderWeekResult():(weekCfg._wlast||'')}</div>`;
-  } else {
-    h+=`<div class="btn-row"><button class="btn btn-pri" onclick="planWeek()">📅 產生當日路線</button></div>`;
-    h+=`<div id="week-result">${weekCfg.plan?renderPlanResult():(weekCfg._last||'')}</div>`;
   }
   viewHTML(h);
   if(smartCfg._kwFocus){ const el=$('#sm-kw'); if(el){ el.focus(); el.setSelectionRange(el.value.length,el.value.length); } smartCfg._kwFocus=false; }
@@ -3014,7 +3029,7 @@ function renderExtras(){
   h+=`<div class="field-2"><div class="field"><label>日期</label>${rocDateInput('ex-date', weekCfg.date)}</div><div class="field"><label>時間</label><input type="time" id="ex-time" value="10:00"></div></div>`;
   h+=`<div class="field"><label>地點（可留空，會就近排序）</label><input id="ex-addr" placeholder="地址或 Google 地圖座標/網址" onchange="smartNormLoc(this)"></div>`;
   h+=`<div class="btn-row" style="margin-top:0"><button class="btn btn-out" onclick="addExtra()">＋ 加入這筆約訪</button></div>`;
-  h+=`<div class="tagline" style="margin-top:6px">約訪日期需與上方「拜訪日期」相同，才會排進當日路線（鎖定該時段，其餘行程就近銜接）。</div>`;
+  h+=`<div class="tagline" style="margin-top:6px">約訪日期要落在上方選的出訪日，才會排進行程（鎖定該時段，其餘行程就近銜接）。</div>`;
   h+=`</div>`;
   return h;
 }
@@ -3250,7 +3265,7 @@ function routeRefreshTimes(){
 function clearWeekPlan(){ if(!confirm('清除已寫入的本週行程存檔？')) return; LS.set('crm_week_plan', null); toast('已清除存檔'); renderRoute(); }
 function renderTodayCard(){
   const plan=loadWeekPlan(); const today=todayStr();
-  if(!plan || !Array.isArray(plan.buckets) || !plan.buckets.length) return `<div class="info" style="background:#eef3fb;color:#143a6e">尚未寫入行程。請在下方選好「拜訪日期」、產生當日路線後按「💾 寫入存檔」，到了那天打開這頁，頁首就會直接顯示今日行程。</div>`;
+  if(!plan || !Array.isArray(plan.buckets) || !plan.buckets.length) return `<div class="info" style="background:#eef3fb;color:#143a6e">尚未寫入行程。請在下方選好週次與出訪日、產生一週路線後按「💾 寫入存檔」，到了那天打開這頁，頁首就會直接顯示今日行程。</div>`;
   const b=plan.buckets.find(x=>x.date===today);
   if(!b){ const dates=plan.buckets.map(x=>x.date.slice(5)).join('、');
     return `<div class="card" style="padding:12px 14px"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:13px;font-weight:700;color:#143a6e">📅 已存行程：${dates}</span><button class="rule-del" style="margin-left:auto" onclick="clearWeekPlan()">✕ 清除</button></div><div style="font-size:12.5px;color:var(--muted);margin-top:6px">今天沒有已存的行程，可於下方選日期重新規劃。</div></div>`; }
@@ -4300,7 +4315,6 @@ function showInAppWarning(){
 
 // ========== 一週排程(115.12 新增):一次排完整週,同鄉鎮集中同一天,可逐站改日 ==========
 function mondayOf(d){ const x=new Date(d+'T00:00:00'); if(isNaN(x)) return thisMonday(); const w=x.getDay(); x.setDate(x.getDate()+(w===0?-6:1-w)); return ymdLocal(x); }
-function setRouteView(v){ syncWeek(); syncSmart(); weekCfg.view=v; renderRoute(); }
 function setWeekStart(off){ syncWeek(); syncSmart(); weekCfg.start=addDays(thisMonday(),off); weekCfg.wplan=null; weekCfg._wlast=''; renderRoute(); }
 function savePicks(){ try{ localStorage.setItem('crm_route_inbox', JSON.stringify(smartCfg.picks||[])); }catch(e){} }
 window.addEventListener('storage', e=>{ if(e.key==='crm_route_inbox'){ try{ smartCfg.picks=JSON.parse(e.newValue)||[]; }catch(_){} if(tab==='route'||tab==='prospects') render(); } });
@@ -4546,6 +4560,13 @@ function saveWeekAll(){
 weekCfg.wtasks=LS.get('crm_week_tasks',{})||{};
 // 其他分頁(儀表板)改了拜訪紀錄時同步,避免舊資料覆蓋
 window.addEventListener('storage',e=>{ if(e.key==='crm_overlay'){ try{ overlay=JSON.parse(e.newValue)||{}; }catch(_){} } if(e.key==='crm_customers'){ try{ customers=JSON.parse(e.newValue)||[]; }catch(_){} } });
+// 儀表板背景載完大名單後補進來(同 id 更新電話/地址,不重複)
+window.agrAppend=function(rows){ const ix=new Map(SEED.map(p=>[p.id,p])); let n=0;
+  rows.forEach(r=>{ const e=ix.get(r.id); if(e){ if(e.src==='agr') Object.assign(e,r); } else { SEED.push(r); ix.set(r.id,r); n++; } });
+  window.AGR_N=(window.AGR_N||0)+n;
+  const busy=$('#modal').classList.contains('show')||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'');
+  if(n&&!busy&&(tab==='prospects'||tab==='map')) render(); };
+window.addEventListener('storage',e=>{ if(['crm_overlay','crm_fa','agrcrm_v2','agr_custom_v1','unions_v1'].includes(e.key)) markDirty(); });
 function initApp(){
   const valid=['map','prospects','route','customers','compete','report','settings'];
   const hash=(location.hash||'').replace('#','');
