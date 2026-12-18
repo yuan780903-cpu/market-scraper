@@ -460,6 +460,7 @@ html.fest-day #vMain header{box-shadow:inset 0 -3px 0 rgba(255,205,110,.55)}
   <button class="btn sec" id="btnTrial" data-ic="user" style="margin-top:14px">免費試用(限 5 張名片)</button>
   <button class="btn sec" id="btnBuy" data-ic="star" style="margin-top:8px">購買終身版 NT$299</button>
   <div id="loginVer" class="stat" style="margin-top:18px"></div>
+  <div class="stat" style="margin-top:4px"><a href="super_card_privacy.html" target="_blank" rel="noopener" style="color:var(--sub)">隱私權政策</a></div>
   <details id="advLogin" class="hide" style="margin-top:6px"><summary>自架資料庫 / 管理員登入</summary>
     <input id="code" class="inp" type="password" inputmode="numeric" placeholder="輸入存取碼" autocomplete="off" style="margin-top:8px">
     <div style="height:8px"></div>
@@ -816,7 +817,7 @@ html.fest-day #vMain header{box-shadow:inset 0 -3px 0 rgba(255,205,110,.55)}
   <div class="wrap">
     <div class="exp buyhero">
       <div class="bp"><small>NT$</small>299<span>一次買斷・終身使用</span></div>
-      <ul><li>拍名片自動辨識、雙面、一次拍多張</li><li>接觸紀錄(錄音、照片)、地圖、群組、姓名學</li><li>我的數位名片、iPhone 一鍵加入通訊錄</li><li>名片只存在你自己的手機,可下載完整備份、換手機匯入還原</li></ul>
+      <ul><li>拍名片自動辨識、雙面、一次拍多張</li><li>接觸紀錄(錄音、照片)、地圖、群組、姓名學</li><li>我的數位名片、iPhone 一鍵加入通訊錄</li><li>名片只存在你自己的手機,可自動備份到你自己的 Google 雲端,換手機一鍵還原</li></ul>
     </div>
     <div class="exp">
       <h3>購買資料</h3>
@@ -825,7 +826,7 @@ html.fest-day #vMain header{box-shadow:inset 0 -3px 0 rgba(255,205,110,.55)}
       <input id="buyEmail" class="inp" type="email" placeholder="Email(就是登入帳號)" autocomplete="email" autocapitalize="off">
       <div style="height:8px"></div>
       <input id="buyEmail2" class="inp" type="email" placeholder="再輸入一次 Email" autocapitalize="off">
-      <label class="myrow" style="margin-top:12px;align-items:flex-start"><input type="checkbox" id="buyAgree" style="margin-top:3px"> <span style="font-size:13.5px;line-height:1.6">我了解:299 元一次買斷、終身使用;付款後帳號密碼會顯示在畫面上,並寄到上面的 Email。名片與照片只存在我自己的手機,賣方不保存;我會自行下載備份,換手機、手機遺失或清除瀏覽器資料時,沒備份的名片無法救回。</span></label>
+      <label class="myrow" style="margin-top:12px;align-items:flex-start"><input type="checkbox" id="buyAgree" style="margin-top:3px"> <span style="font-size:13.5px;line-height:1.6">我了解:299 元一次買斷、終身使用;付款後帳號密碼會顯示在畫面上,並寄到上面的 Email。名片與照片只存在我自己的手機(和我自己的 Google 雲端備份),賣方不保存;我會開啟 Google 雲端自動備份或自行下載備份,換手機、手機遺失或清除瀏覽器資料時,沒備份的名片無法救回。<a href="super_card_privacy.html" target="_blank" rel="noopener" style="color:var(--acc)">隱私權政策</a></span></label>
     </div>
     <div class="acts"><button class="btn" id="btnBuyPay" data-ic="check">前往綠界付款 NT$299</button></div>
     <div class="stat" style="text-align:center">付款由綠界科技 ECPay 處理,支援信用卡、ATM、超商。</div>
@@ -959,7 +960,7 @@ html.fest-day #vMain header{box-shadow:inset 0 -3px 0 rgba(255,205,110,.55)}
 
 <script>
 /* ===== 設定 ===== */
-var APP_VER = "1.44", APP_DATE = "2026-12-17";   // 版本:由 更新.sh 自動改,不要手改
+var APP_VER = "1.45", APP_DATE = "2026-12-18";   // 版本:由 更新.sh 自動改,不要手改
 var DEFAULT_GAS = "https://script.google.com/macros/s/AKfycbysxACwneErLV81VTAE6BykqrPvoHHiBOkUbovdbncIRHIXVed5DVmOgzLW78Egte6s/exec";   // 部署後填入 /exec 網址
 var FIELDS = [
   ["姓名","text"],["公司","text"],["職稱","text"],["部門","text"],
@@ -1250,7 +1251,7 @@ async function localPost(d){
           索引_<帳號>.json   ← 名片、接觸紀錄、群組(每次覆蓋)
           <照片或錄音ID>.dat ← 每個檔案只上傳一次(內容不會變)
    權杖 1 小時有效:期間內每次修改 5 秒後自動備份;過期了顯示「點一下備份」。 */
-var GOOGLE_CLIENT_ID = "";   // Google Cloud「OAuth 用戶端 ID(網頁應用程式)」,公開值、不是密碼
+var GOOGLE_CLIENT_ID = "297892784174-q2651rj7tk3vjnrdevsvl4rsi0kq5sc6.apps.googleusercontent.com";   // Google Cloud「OAuth 用戶端 ID(網頁應用程式)」,公開值、不是密碼
 var GB={tok:null, exp:0, busy:false, timer:null, folder:null};
 function gbOn(){ return isLocalBook() && !!GOOGLE_CLIENT_ID; }
 function gbLinked(){ return ls(gbKey("linked"))==="1"; }
