@@ -26,6 +26,12 @@ header .s{color:var(--mut);font-size:12px}
 header .upd{margin-left:auto;font-size:11.5px;color:var(--mut);background:#f6f8f9;border:1px solid var(--line);border-radius:20px;padding:3px 10px}
 .wrap{padding:14px 16px 50px;max-width:1600px;margin:0 auto}
 #boot{position:fixed;inset:0;background:rgba(244,247,249,.82);z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px}.bootc{background:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.16);padding:22px 24px;width:100%;max-width:360px;font-size:15px}.bootb{height:8px;border-radius:6px;background:#e6ecf1;margin:12px 0;overflow:hidden}.bootb i{display:block;height:100%;width:3%;background:#1b4d8f;transition:width .2s}#bootS{font-size:12.5px;color:#667}
+#updBar{display:none;position:fixed;left:0;right:0;margin:0 auto;width:max-content;top:10px;z-index:9500;background:#143a6e;color:#fff;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.25);padding:10px 12px 10px 16px;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100vw - 20px);font-size:14px}
+#updBar b{font-size:14.5px}#updBar small{display:block;opacity:.85;font-size:12px;margin-top:2px}
+#updBar button{border:0;border-radius:8px;padding:7px 14px;font-size:14px;font-weight:700;cursor:pointer}
+#updBar .go{background:#ffd34d;color:#3a2a00}#updBar .later{background:transparent;color:#cfe0f5;font-weight:400;padding:7px 8px}
+#updToast{display:none;position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:9500;background:#2c5f2d;color:#fff;border-radius:999px;padding:8px 16px;font-size:13.5px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+#ver{cursor:pointer}
 #latePill{display:none;position:fixed;left:12px;bottom:12px;z-index:30;background:#143a6e;color:#fff;font-size:12.5px;border-radius:999px;padding:7px 14px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 #bkBar{display:none;align-items:center;gap:8px;flex-wrap:wrap;background:#fff4e0;border:1px solid #f0cf94;color:#7a4b00;border-radius:10px;padding:8px 12px;margin:8px 12px 0;font-size:13.5px}#bkBar span{flex:1 1 220px}
 #modBar{position:sticky;top:0;z-index:50;display:flex;gap:4px;overflow-x:auto;background:#0f3b73;padding:6px 12px;scrollbar-width:none;box-shadow:0 2px 8px rgba(15,59,115,.18)}
@@ -237,7 +243,7 @@ td.crm{background:#fbfdfc}
   <h1 id="ttl" style="display:inline-flex;align-items:center;gap:8px"><span id="siteLogo" style="display:inline-flex;line-height:0"></span><span>農業客戶儀表板 <span style="font-weight:400;font-size:13px;color:var(--mut)">＋ 客戶戰情室</span></span></h1>
   <span class="s" id="subttl"></span>
   <span class="upd" id="upd"></span>
-  <span id="ver" title="網站版本(每次更新遞增,方便識別線上版本)" style="margin-left:auto;font-size:12px;color:var(--mut);background:#eef2f4;border:1px solid var(--bd);border-radius:999px;padding:2px 9px;white-space:nowrap">v1.25 · 2026/12/17 06:03</span>
+  <span id="ver" title="網站版本(每次更新遞增,方便識別線上版本)" style="margin-left:auto;font-size:12px;color:var(--mut);background:#eef2f4;border:1px solid var(--bd);border-radius:999px;padding:2px 9px;white-space:nowrap">v1.27 · 2026/12/27 10:01</span>
 </header>
 <div id="saveMask" onclick="if(event.target===this)closeSaveChoice()" style="display:none;position:fixed;inset:0;background:rgba(15,23,32,.5);z-index:9999;align-items:center;justify-content:center;padding:16px">
   <div style="background:var(--card,#fff);color:var(--ink,#1a2630);max-width:440px;width:100%;border-radius:14px;box-shadow:0 18px 60px rgba(0,0,0,.3);padding:22px;font-size:14px;line-height:1.6">
@@ -367,6 +373,33 @@ td.crm{background:#fbfdfc}
 <div class="dw" id="dw"></div>
 
 <div id="boot"><div class="bootc"><b id="bootT">資料載入中…</b><div class="bootb"><i id="bootB"></i></div><div id="bootS">第一次開會下載名單，之後會留在這台裝置，開啟就快了</div></div></div>
+<div id="updBar"><div><b id="updT">🆕 網站有新版本</b><small id="updN"></small></div><button class="go" onclick="agrUpdNow()">立即更新</button><button class="later" onclick="agrUpdLater()">稍後</button></div>
+<div id="updToast"></div>
+<script>/*UPD126*/ /* 新版本通知:比對 agr_data/version.json 的版本號,較新就跳出更新按鈕 */
+window.AGR_VER="v1.27 · 2026/12/27 10:01";window.AGR_BNO=+((AGR_VER.match(/v1\.(\d+)/)||[])[1]||0);
+(function(){let NEW=null,busy=0;const $=i=>document.getElementById(i);
+  function toast(t,ms){const e=$('updToast');e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",ms||3500)}
+  async function chk(manual){if(location.protocol==="file:"||busy)return;busy=1;
+    try{const r=await fetch("agr_data/version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();
+      if(j.b>AGR_BNO){NEW=j;
+        if(!manual&&sessionStorage.getItem("agr_upd_later")==String(j.b))return;
+        const tried=new URLSearchParams(location.search).get("u")==String(j.b);
+        $('updT').textContent=tried?"⏳ 新版本還在發佈中，約 1 分鐘後再按一次":"🆕 網站有新版本 v1."+j.b;
+        $('updN').textContent=(j.note?j.note+"　":"")+(j.t?"（"+j.t+" 發佈）":"");
+        $('updBar').style.display="flex";}
+      else if(manual)toast("✅ 已經是最新版本 "+AGR_VER);
+    }catch(e){if(manual)toast("目前連不上網路，稍後再檢查")}finally{busy=0}}
+  window.agrUpdNow=function(){const b=NEW?NEW.b:AGR_BNO;const q=new URLSearchParams(location.search);q.set("u",b);
+    location.replace(location.pathname+"?"+q.toString()+location.hash)};
+  window.agrUpdLater=function(){if(NEW)sessionStorage.setItem("agr_upd_later",String(NEW.b));$('updBar').style.display="none"};
+  window.agrUpdCheck=chk;
+  document.addEventListener("DOMContentLoaded",()=>{const v=$('ver');if(v){v.title="目前版本（點一下檢查有沒有新版本）";v.onclick=()=>chk(true)}
+    const q=new URLSearchParams(location.search),u=q.get("u");
+    if(u&&+u<=AGR_BNO){toast("✅ 已更新到 "+AGR_VER,4500);q.delete("u");const s=q.toString();try{history.replaceState(null,"",location.pathname+(s?"?"+s:"")+location.hash)}catch(e){}}});
+  setTimeout(chk,6000);setInterval(chk,5*60*1000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()});window.addEventListener("online",()=>chk());
+})();
+</script>
 <div id="latePill"></div>
 <script>/* 資料分批載入:主畫面先開,大名單背景下載並存在裝置(資料有更新才重抓) */
 window.AGR_V={"rest": ["8c69d4ee99", 6203390], "trace": ["c0b48be243", 13540203], "core": ["784e18e7ec", 3910125]};
@@ -1426,7 +1459,7 @@ function modGo(m,noHash){
   const list=m==="list";document.getElementById('listWrap').style.display=list?"":"none";
   const pane=document.getElementById('crmPane');pane.style.display=list?"none":"";pane.classList.toggle('pv',m==="prospects");
   if(!list){let f=crmFrame();
-    const src=m==="fert"?"crm/fertilizer.html?embed=1":"crm/index.html?embed=1#"+m;
+    const src=m==="fert"?"crm/fertilizer.html?embed=1&u="+AGR_BNO:"crm/index.html?embed=1&u="+AGR_BNO+"#"+m;
     if(!f){f=document.createElement('iframe');f.title="客戶戰情室";f.src=src;pane.appendChild(f);}
     else if(m==="fert"){if(!/fertilizer/.test(f.contentWindow.location.pathname))f.src=src;}
     else{try{const w=f.contentWindow;if(/fertilizer/.test(w.location.pathname))f.src=src;else if(typeof w.go==="function")w.go(m);else f.src=src;}catch(e){f.src=src;}}}
