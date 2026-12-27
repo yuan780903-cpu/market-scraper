@@ -2633,6 +2633,18 @@ header .hdver b{font-weight:600;color:inherit;font-family:ui-monospace,Menlo,mon
 .zf-badge em{font-style:normal;color:#8a5a1c;font-size:.8rem;letter-spacing:3px;padding-left:8px;border-left:1px solid rgba(201,165,97,.6)}
 @keyframes zfTw{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.08)}}
 header .zf-badge+.hdver{margin-top:10px}
+/* v.27 新版本通知列（ZW_PRO.verNotice）：硃砂典藏風，底部置中，不遮擋主要按鈕 */
+#zwVerBar{position:fixed;left:0;right:0;margin:0 auto;width:max-content;box-sizing:border-box;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateY(220%);z-index:99990;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);padding:10px 12px 10px 14px;background:linear-gradient(180deg,#fbf4e2,#f3e6c6);border:1px solid #b8913a;border-radius:6px;box-shadow:0 0 0 3px rgba(251,244,226,.85),0 0 0 4px rgba(184,145,58,.55),0 10px 28px rgba(54,8,10,.22);color:#3b2a0c;font-family:'Noto Serif TC','Songti TC',serif;opacity:0;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s}
+#zwVerBar.on{transform:translateY(0);opacity:1}
+#zwVerBar .vtx{flex:1 1 auto;min-width:0}
+#zwVerBar .vseal{flex:none;width:30px;height:30px;border-radius:4px;background:#a8322a;color:#f8e6b8;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;box-shadow:inset 0 0 0 1px rgba(248,230,184,.5)}
+#zwVerBar .vtx{font-size:14px;line-height:1.45;letter-spacing:.5px}
+#zwVerBar .vtx small{display:block;font-size:11.5px;color:#7a6331;letter-spacing:0}
+#zwVerBar .vgo{flex:none;padding:8px 16px;border:none;border-radius:4px;cursor:pointer;background:linear-gradient(180deg,#a8322a,#7d1d18);color:#f8e6b8;font-size:14px;font-weight:700;letter-spacing:2px;box-shadow:inset 0 0 0 1px rgba(248,230,184,.45);font-family:inherit}
+#zwVerBar .vgo:hover{filter:brightness(1.08)}
+#zwVerBar .vx{flex:none;background:none;border:none;cursor:pointer;color:#8a7240;font-size:13px;padding:6px 4px;font-family:inherit}
+@media (max-width:480px){#zwVerBar{gap:9px;padding:9px 10px}#zwVerBar .vseal{display:none}#zwVerBar .vtx{font-size:13px}}
+@media print{#zwVerBar{display:none!important}}
 </style>
 </head>
 <body>
@@ -2956,7 +2968,7 @@ header .zf-badge+.hdver{margin-top:10px}
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
 /* ================= 站台版本（改版只需改這裡） ================= */
 const SITE_VERSION="v2.3.2";
-const SITE_VERSION_DATE="2026.12.17.1";
+const SITE_VERSION_DATE="2026.12.27.1";
 /* ================= 專業化精簡開關（v.30.1）=================
    1＝啟用新版、0＝還原舊樣。哪一項不喜歡，把那一項改成 0 再部署即可，其餘不受影響。
    footer      頁尾兩行版權合併為一行（拿掉 ☯）
@@ -2969,7 +2981,7 @@ const SITE_VERSION_DATE="2026.12.17.1";
    payFirst    付費頁方案價格移到最上方、範例畫面改成可展開
    payMsg      未付費點付費功能時，提示「選擇方案付款，或輸入萬用碼」（0＝舊文字，只提萬用碼）
    stat        匿名流程統計（每日各步驟人數；不含姓名、生辰、IP） */
-const ZW_PRO={footer:1,hdVer:1,hdMeta:1,musicHint:1,groupSys:1,aiLine:1,compactFloat:1,payFirst:1,payMsg:1,stat:1};
+const ZW_PRO={footer:1,hdVer:1,hdMeta:1,musicHint:1,groupSys:1,aiLine:1,compactFloat:1,payFirst:1,payMsg:1,stat:1,verNotice:1};
 (function(){
   const R={footer:'footer',hdVer:'hdver',hdMeta:'hdmeta',musicHint:'musichint',compactFloat:'compact'};
   for(const k in R)if(!ZW_PRO[k])document.documentElement.classList.add('zr-'+R[k]);
@@ -12068,6 +12080,48 @@ function render(name,gender,sol,lunar,bz,zw,wx,adv,scores,fam,subText){
 
 /* 進站時處理付款返回（綠界 ECPay：?ecback） */
 ecHandleReturn();
+
+/* ===== v.27 新版本通知（ZW_PRO.verNotice）=====
+   部署腳本每次寫出 /version.json（{"v":"版本號"}）。頁面開著時：載入後、切回分頁時、每 10 分鐘檢查一次；
+   伺服器版本 ≠ 本頁 SITE_VERSION_DATE → 底部跳出通知列「立即更新」。
+   按更新前先把已輸入的生辰存進 sessionStorage，重新整理後自動還原並重新排盤、回到原本捲動位置，客人不用重填。
+   「稍後」＝本分頁這個版本不再提示。付款回跳中、列印中不打擾。 */
+(function(){
+  if(!ZW_PRO.verNotice)return;
+  var last=0,shown=false;
+  function busy(){return /[?&](ecback|lpback|transactionId)=/.test(location.search)||document.querySelector('.zwmodal.on,.zw-modal.on')!=null;}
+  function show(v){
+    if(shown)return;
+    try{if(sessionStorage.getItem('zw_ver_skip')===v)return;}catch(e){}
+    if(busy()){setTimeout(function(){show(v);},60000);return;}
+    shown=true;
+    var b=document.createElement('div');b.id='zwVerBar';b.setAttribute('role','status');
+    b.innerHTML='<span class="vseal">新</span><span class="vtx">'+zhS('網站已推出新版本')+'<small>'+zhS('更新後會自動保留您輸入的生辰')+'</small></span><button type="button" class="vgo">'+zhS('立即更新')+'</button><button type="button" class="vx" aria-label="'+zhS('稍後')+'">'+zhS('稍後')+'</button>';
+    document.body.appendChild(b);
+    requestAnimationFrame(function(){requestAnimationFrame(function(){b.classList.add('on');});});
+    b.querySelector('.vgo').onclick=function(){
+      try{if(window.__ZW&&typeof lpCaptureForm==='function')sessionStorage.setItem('zw_upd_form',JSON.stringify({f:lpCaptureForm(),y:window.scrollY,t:Date.now()}));}catch(e){}
+      location.reload();
+    };
+    b.querySelector('.vx').onclick=function(){try{sessionStorage.setItem('zw_ver_skip',v);}catch(e){}b.classList.remove('on');setTimeout(function(){b.remove();},500);};
+  }
+  function check(){
+    var now=Date.now();if(now-last<60000||document.hidden)return;last=now;
+    fetch('/version.json?t='+now,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+      if(j&&j.v&&/^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(j.v)&&j.v!==SITE_VERSION_DATE)show(j.v);
+    }).catch(function(){});
+  }
+  // 更新後還原：生辰自動帶回並重新排盤，捲回原位置（10 分鐘內有效）
+  try{
+    var u=JSON.parse(sessionStorage.getItem('zw_upd_form')||'null');sessionStorage.removeItem('zw_upd_form');
+    if(u&&u.f&&Date.now()-u.t<600000&&!/[?&]ecback=/.test(location.search)){
+      setTimeout(function(){try{lpRestoreAndRender(u.f);setTimeout(function(){window.scrollTo(0,u.y||0);},900);}catch(e){}},300);
+    }
+  }catch(e){}
+  window.addEventListener('load',function(){setTimeout(check,8000);});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
+  setInterval(check,600000);
+})();
 
 /* ===== KOL 自助查詢頁（唯讀）=====
    KOL 用網址 #kol 進入，輸入自己的推薦碼 → 只查得到自己這組碼的成交明細與累計分潤；
