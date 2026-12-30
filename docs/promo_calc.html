@@ -29,12 +29,25 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .total{font-size:36px;font-weight:800;text-align:right;margin-top:8px}
 #warn{color:#b3261e;font-weight:700}
 button{font-size:17px;padding:12px;border-radius:10px;border:0;background:#163d2b;color:#fff;width:100%;margin-top:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{width:auto;margin:0;padding:8px 11px;font-size:15px;background:#fff;color:#163d2b;border:1px solid #163d2b}
+.chips button.on{background:#163d2b;color:#fff}
+#prod{flex:1;min-width:0;font-size:19px}
 button.ghost{background:#fff;color:#163d2b;border:1px solid #163d2b}
 </style>
 </head>
 <body>
 <main>
 <h1>促銷價格計算器</h1>
+
+<section>
+<h2>常用商品</h2>
+<div class="row"><select id="prod"></select></div>
+<div class="chips" id="specs"></div>
+<button id="save">儲存這個商品的價格和優惠</button>
+<div class="row"><button class="ghost" id="add" style="flex:1">＋新增商品</button><button class="ghost" id="del" style="flex:1">刪除／清掉儲存</button></div>
+<div class="hint" id="pmsg">選商品和規格會帶入上次儲存的價格。價格只存在這支手機。</div>
+</section>
 
 <section>
 <h2>① 原價</h2>
@@ -142,6 +155,49 @@ const KEY='promo_calc_v1';
 const money=n=>(Math.round(n*100)/100).toLocaleString('zh-TW',{maximumFractionDigits:2});
 const read=()=>{const s={};for(const id of IDS){const e=$(id);s[id]=e.type==='checkbox'?e.checked:e.type==='number'?parseFloat(e.value)||0:e.value;}return s;};
 let text='';
+// ---- 常用商品（價格只存本機，網頁原始碼不放價目） ----
+const PKEY='promo_products_v1';
+const BUILTIN=['碩成508','碩成1號+','碩成2號','碩成2號+','碩成生技1號','碩成果美肥','碩成基肥1號','碩成基肥2號','碩成基肥2號+'];
+const SPECS=[['粒20','粒狀 20kg',20],['粉20','粉狀 20kg',20],['粉25','粉狀 25kg',25],['粉500','粉狀 500kg',500],['粉1000','粉狀 1000kg',1000]];
+const SAVED=['unit','price','weight','on1','buy','free','on2','runit','rebate','on3','disc','order','mode'];
+let db={custom:[],data:{},sel:'',spec:'粒20'};
+try{Object.assign(db,JSON.parse(localStorage.getItem(PKEY)||'{}'));}catch(e){}
+const putDb=()=>{try{localStorage.setItem(PKEY,JSON.stringify(db));return true;}catch(e){return false;}};
+const pkey=()=>db.sel+'|'+db.spec;
+const prodName=()=>db.sel?db.sel+'（'+SPECS.find(x=>x[0]===db.spec)[1]+'）':'';
+function drawProd(msg){
+  const sel=$('prod');sel.textContent='';
+  [''].concat(BUILTIN,db.custom).forEach(n=>{
+    const o=document.createElement('option');o.value=n;
+    o.textContent=!n?'－ 不指定商品 －':n+(Object.keys(db.data).some(k=>k.indexOf(n+'|')===0)?' ●':'');
+    sel.appendChild(o);
+  });
+  sel.value=db.sel;
+  $('specs').textContent='';
+  if(db.sel)SPECS.forEach(([k,label])=>{
+    const b=document.createElement('button');b.textContent=label+(db.data[db.sel+'|'+k]?' ●':'');
+    b.className=k===db.spec?'on':'';b.onclick=()=>{db.spec=k;pick();};$('specs').appendChild(b);
+  });
+  $('save').hidden=!db.sel;$('del').disabled=!db.sel;
+  $('pmsg').textContent=msg||'選商品和規格會帶入上次儲存的價格。價格只存在這支手機。';
+}
+// 換商品時整組換掉，避免把上一個商品的價格帶過來
+function pick(){
+  putDb();
+  let msg='';
+  if(db.sel){
+    const d=db.data[pkey()];
+    for(const id of SAVED){
+      const e=$(id);
+      if(e.type==='checkbox')e.checked=!!(d&&d[id]);
+      else if(d&&id in d)e.value=d[id];
+      else if(e.type==='number')e.value='';
+    }
+    if(!d){$('unit').value=$('runit').value=$('qunit').value='包';$('weight').value=SPECS.find(x=>x[0]===db.spec)[2];msg='這個規格還沒儲存過，填好價格後按「儲存」。';}
+    else{$('qunit').value=$('unit').value;msg='已帶入儲存的價格，填數量就可以算。';}
+  }
+  drawProd(msg);render();
+}
 function render(){
   const s=read(), r=calc(s), u=r.u, W=r.W;
   try{const raw={};for(const id of IDS){const e=$(id);raw[id]=e.type==='checkbox'?e.checked:e.value;}localStorage.setItem(KEY,JSON.stringify(raw));}catch(e){}
@@ -177,7 +233,7 @@ function render(){
   if(r.hasGift)cond.push('買'+r.buy+'送'+r.free);
   if(s.on2&&s.rebate>0)cond.push('每'+s.runit+'折讓'+s.rebate+'元');
   if(r.rate<1)cond.push('打'+s.disc+'折');
-  text=['【報價】','原價：'+money(r.price)+' 元／'+u,'優惠：'+(cond.join('、')||'無'),
+  text=['【報價】',...(db.sel?['品名：'+prodName()]:[]),'原價：'+money(r.price)+' 元／'+u,'優惠：'+(cond.join('、')||'無'),
     ...rows.map(x=>x[0]+'：'+x[1]),'應收金額：'+o.total.toLocaleString('zh-TW')+' 元'].join('\n');
 }
 try{const raw=JSON.parse(localStorage.getItem(KEY)||'{}');for(const id of IDS){if(!(id in raw))continue;const e=$(id);if(e.type==='checkbox')e.checked=raw[id];else e.value=raw[id];}}catch(e){}
@@ -195,8 +251,28 @@ $('copy').onclick=async()=>{
   catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();}
   $('copy').textContent='已複製 ✓';setTimeout(()=>$('copy').textContent='複製結果（貼到 LINE）',1500);
 };
-$('clear').onclick=()=>{if(!confirm('清除所有輸入？'))return;try{localStorage.removeItem(KEY);}catch(e){}location.reload();};
-render();
+$('prod').onchange=()=>{db.sel=$('prod').value;pick();};
+$('save').onclick=()=>{
+  if(!(parseFloat($('price').value)>0)){drawProd('請先填價格再儲存。');return;}
+  const d={};for(const id of SAVED){const e=$(id);d[id]=e.type==='checkbox'?e.checked:e.value;}
+  db.data[pkey()]=d;drawProd(putDb()?'已儲存 '+prodName()+' ✓':'儲存失敗（可能是無痕模式）');
+};
+$('add').onclick=()=>{
+  const n=(prompt('新商品名稱')||'').trim().slice(0,20);
+  if(!n||n.indexOf('|')>=0)return;
+  if(!BUILTIN.includes(n)&&!db.custom.includes(n))db.custom.push(n);
+  db.sel=n;pick();
+};
+$('del').onclick=()=>{
+  if(!db.sel)return;
+  const custom=db.custom.includes(db.sel);
+  if(!confirm(custom?'刪除「'+db.sel+'」和它儲存的價格？':'清掉「'+prodName()+'」儲存的價格？'))return;
+  if(custom){SPECS.forEach(x=>delete db.data[db.sel+'|'+x[0]]);db.custom=db.custom.filter(n=>n!==db.sel);db.sel='';}
+  else delete db.data[pkey()];
+  pick();
+};
+$('clear').onclick=()=>{if(!confirm('清除目前畫面的輸入？（儲存的常用商品會保留）'))return;db.sel='';putDb();try{localStorage.removeItem(KEY);}catch(e){}location.reload();};
+drawProd();render();
 }
 </script>
 </body>
