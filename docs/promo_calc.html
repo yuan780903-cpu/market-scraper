@@ -97,6 +97,11 @@ button.ghost{background:#fff;color:#163d2b;border:1px solid #163d2b}
 <div class="total" id="total">—</div>
 </section>
 
+<section>
+<h2>算式</h2>
+<table id="fx"></table>
+</section>
+
 <button id="copy">複製結果（貼到 LINE）</button>
 <button class="ghost" id="clear">全部清除</button>
 </main>
@@ -145,6 +150,42 @@ function calc(s){
     }
   }
   return r;
+}
+
+// 把這次的計算寫成一條條算式:[名稱, 算式, 結果]
+function formulas(s,r){
+  const f=n=>{const p=String(Math.round(n*100)/100).split('.');return p[0].replace(/\B(?=(\d{3})+$)/g,',')+(p[1]?'.'+p[1]:'');};
+  const eq=n=>Math.abs(n*100-Math.round(n*100))>1e-6?'≈ ':'';
+  const u=r.u, W=r.W, o=r.order, L=[];
+  if(!(r.price>0)) return L;
+  if(o&&s.qunit!==u) L.push(['數量換算',f(s.qty)+(u==='包'?' ÷ ':' × ')+f(W),f(u==='包'?s.qty/W:s.qty*W)+' '+u]);
+  if(r.rebate>0&&s.runit!==u) L.push(['折讓換算',f(s.rebate)+(s.runit==='公斤'?' × ':' ÷ ')+f(W),f(r.rebate)+' 元/'+u]);
+  const dt=r.rate<1?String(Math.round(r.rate*10000)/10000):'';
+  let one=f(r.price);
+  if(r.rebate>0&&r.rate<1) one=s.order==='dr'?f(r.price)+' × '+dt+' − '+f(r.rebate):'('+f(r.price)+' − '+f(r.rebate)+') × '+dt;
+  else if(r.rebate>0) one=f(r.price)+' − '+f(r.rebate);
+  else if(r.rate<1) one=f(r.price)+' × '+dt;
+  if(o&&r.hasGift){
+    if(s.mode==='incl'){
+      const q=o.ship, g=Math.floor(q/(r.buy+r.free)+1e-9), rest=q-g*(r.buy+r.free), extra=Math.max(0,rest-r.buy);
+      L.push(['滿幾組',f(q)+' ÷ ('+f(r.buy)+' + '+f(r.free)+') 取整數',f(g)+' 組']);
+      L.push(['贈品',f(g)+' × '+f(r.free)+(extra>0?' + 零頭 '+f(extra):''),f(o.gift)+' '+u]);
+      L.push(['付款數量',f(q)+' − '+f(o.gift),f(o.paid)+' '+u]);
+    }else{
+      L.push(['贈品',f(o.paid)+' ÷ '+f(r.buy)+' 取整數 × '+f(r.free),f(o.gift)+' '+u]);
+      L.push(['出貨總量',f(o.paid)+' + '+f(o.gift),f(o.ship)+' '+u]);
+    }
+  }
+  L.push(['優惠後單價',one,eq(r.net)+f(r.net)+' 元/'+u]);
+  if(o){
+    L.push(['應收',(eq(r.net)?'單價':f(r.net))+' × '+f(o.paid),(Math.abs(o.paid*r.net-o.total)>1e-6?'≈ ':'')+f(o.total)+' 元']);
+    if(o.gift>0) L.push(['含贈平均',f(o.total)+' ÷ '+f(o.ship),eq(o.realAvg)+f(o.realAvg)+' 元/'+u]);
+  }else if(r.hasGift) L.push(['含贈平均',(eq(r.net)?'單價':f(r.net))+' × '+f(r.buy)+' ÷ '+f(r.buy+r.free),eq(r.avg)+f(r.avg)+' 元/'+u]);
+  if(W){
+    const other=u==='包'?'公斤':'包', v=u==='包'?r.net/W:r.net*W;
+    L.push(['換算每'+other,(eq(r.net)?'單價':f(r.net))+(u==='包'?' ÷ ':' × ')+f(W),eq(v)+f(v)+' 元/'+other]);
+  }
+  return L;
 }
 
 // ---- 畫面 ----
@@ -215,6 +256,7 @@ function render(){
   $('unitTable').innerHTML=!hasP?row('先填原價','—'):
     row('原價',both(r.price))+row('折讓、打折後',both(r.net))+
     (r.hasGift?row('<b>再算進贈品（平均）</b><br><span class="hint">剛好買滿 '+r.buy+' 送 '+r.free+' 時</span>','<b>'+both(r.avg)+'</b>'):'');
+  $('fx').innerHTML=formulas(s,r).map(x=>'<tr><td>'+x[0]+'<br><span class="hint">'+x[1]+'</span></td><td><br>'+(x[2][0]==='≈'?'':'= ')+x[2]+'</td></tr>').join('')||row('填了原價就會列出算式','');
   const o=r.order;
   if(!o){$('order_t').innerHTML=row('填了原價和數量就會算出來','');$('total').textContent='—';text='';return;}
   const q=n=>{let t=money(n)+' '+u;if(W)t+='（'+money(conv2(n))+' '+other+'）';return t;};
