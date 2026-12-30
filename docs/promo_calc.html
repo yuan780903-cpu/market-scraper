@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>促銷價格計算器</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:#f2f1ec;color:#1d1d1b;font-size:17px}
+main{max-width:520px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:23px;margin:4px 0 14px}
+section{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 10px}
+.row{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
+input[type=number]{width:104px;font-size:20px;padding:8px 10px;border:1px solid #bbb;border-radius:8px;text-align:right}
+select{font-size:16px;padding:9px 8px;border:1px solid #bbb;border-radius:8px;background:#fff}
+label.sw{display:flex;align-items:center;gap:10px;font-weight:700}
+label.sw input{width:22px;height:22px}
+.cond{border-top:1px solid #e6e4dd;padding:8px 0}
+.cond:first-of-type{border-top:0}
+.cond.off .row{opacity:.4}
+.hint{font-size:14px;color:#77756e}
+table{width:100%;border-collapse:collapse}
+td{padding:7px 0;border-bottom:1px solid #eeece5;vertical-align:top}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:10px}
+.big{background:#163d2b;color:#fff}
+.big h2{color:#cfe6d8}
+.big td{border-color:#2c5a43}
+.total{font-size:36px;font-weight:800;text-align:right;margin-top:8px}
+#warn{color:#b3261e;font-weight:700}
+button{font-size:17px;padding:12px;border-radius:10px;border:0;background:#163d2b;color:#fff;width:100%;margin-top:6px}
+button.ghost{background:#fff;color:#163d2b;border:1px solid #163d2b}
+</style>
+</head>
+<body>
+<main>
+<h1>促銷價格計算器</h1>
+
+<section>
+<h2>① 原價</h2>
+<div class="row">
+<select id="unit"><option value="包">一包</option><option value="公斤">一公斤</option></select>
+<input id="price" type="number" inputmode="decimal" min="0" step="any" placeholder="價格"> 元
+</div>
+<div class="row">每包 <input id="weight" type="number" inputmode="decimal" min="0" step="any" placeholder="重量"> 公斤 <span class="hint">（要換算包／公斤時填）</span></div>
+</section>
+
+<section>
+<h2>② 優惠條件（有用到的打勾）</h2>
+<div class="cond" id="c1">
+<label class="sw"><input type="checkbox" id="on1"> 買幾送幾</label>
+<div class="row">買 <input id="buy" type="number" inputmode="numeric" min="0" step="any"> 送 <input id="free" type="number" inputmode="numeric" min="0" step="any"> <span class="u"></span></div>
+</div>
+<div class="cond" id="c2">
+<label class="sw"><input type="checkbox" id="on2"> 折讓</label>
+<div class="row"><select id="runit"><option value="包">每包</option><option value="公斤">每公斤</option></select> 折讓 <input id="rebate" type="number" inputmode="decimal" min="0" step="any"> 元</div>
+</div>
+<div class="cond" id="c3">
+<label class="sw"><input type="checkbox" id="on3"> 打折</label>
+<div class="row">打 <input id="disc" type="number" inputmode="decimal" min="0" step="any"> 折 <span class="hint" id="dischint">（9 折填 9，95 折填 95）</span></div>
+</div>
+<div class="row" id="orderRow"><span class="hint">折讓和打折都有時：</span><select id="order"><option value="rd">先折讓，再打折</option><option value="dr">先打折，再扣折讓</option></select></div>
+</section>
+
+<section>
+<h2>③ 這次的數量</h2>
+<div class="row">
+<input id="qty" type="number" inputmode="decimal" min="0" step="any" placeholder="數量">
+<select id="qunit"><option value="包">包</option><option value="公斤">公斤</option></select>
+</div>
+<div class="row" id="modeRow"><select id="mode"><option value="extra">這是客人付錢的量，贈品另外加</option><option value="incl">這是出貨總量，裡面已含贈品</option></select></div>
+</section>
+
+<p id="warn"></p>
+
+<section>
+<h2>優惠後單價</h2>
+<table id="unitTable"></table>
+</section>
+
+<section class="big">
+<h2>這筆訂單</h2>
+<table id="order_t"></table>
+<div class="total" id="total">—</div>
+</section>
+
+<button id="copy">複製結果（貼到 LINE）</button>
+<button class="ghost" id="clear">全部清除</button>
+</main>
+
+<script>
+// ---- 計算（不碰畫面） ----
+function calc(s){
+  const u=s.unit, W=s.weight>0?s.weight:0, warn=[];
+  // 把任一單位的數量換成「原價單位」的數量
+  const toU=(n,from)=>from===u?n:(!W?NaN:(from==='包'?n*W:n/W));
+  const buy=s.on1?s.buy:0, free=s.on1?s.free:0, hasGift=buy>0&&free>0;
+  let rebate=0;
+  if(s.on2&&s.rebate>0){
+    if(s.runit===u) rebate=s.rebate;
+    else if(!W) warn.push('折讓單位和原價單位不同，請填「每包幾公斤」');
+    else rebate=s.runit==='公斤'?s.rebate*W:s.rebate/W;
+  }
+  let rate=1;
+  if(s.on3&&s.disc>0){
+    rate=s.disc<=10?s.disc/10:s.disc/100;
+    if(rate>1){warn.push('打折數字超過 100，請檢查');rate=1;}
+  }
+  const price=s.price>0?s.price:0;
+  let net = s.order==='dr' ? price*rate-rebate : (price-rebate)*rate;
+  if(net<0){warn.push('折讓比價格還多，單價以 0 計');net=0;}
+  const avg = hasGift ? net*buy/(buy+free) : net;
+  const r={u,W,price,rebate,rate,net,avg,hasGift,buy,free,warn,order:null};
+  if(price>0&&s.qty>0){
+    const q=toU(s.qty,s.qunit);
+    if(Number.isNaN(q)) warn.push('數量單位和原價單位不同，請填「每包幾公斤」');
+    else{
+      let paid=q, gift=0;
+      if(hasGift){
+        if(s.mode==='incl'){
+          const g=Math.floor(q/(buy+free)+1e-9), rest=q-g*(buy+free);
+          gift=g*free+Math.max(0,rest-buy);
+          paid=q-gift;
+        }else gift=Math.floor(q/buy+1e-9)*free;
+      }
+      const gross=paid*price;
+      let rebateAmt, discAmt;
+      if(s.order==='dr'){discAmt=gross*(1-rate);rebateAmt=Math.min(paid*rebate,gross-discAmt);}
+      else{rebateAmt=Math.min(paid*rebate,gross);discAmt=(gross-rebateAmt)*(1-rate);}
+      const total=Math.round(paid*net+1e-9);
+      r.order={paid,gift,ship:paid+gift,gross,rebateAmt,discAmt,total,realAvg:paid+gift>0?total/(paid+gift):0};
+    }
+  }
+  return r;
+}
+
+// ---- 畫面 ----
+if(typeof document!=='undefined'){
+const $=id=>document.getElementById(id);
+const IDS=['unit','price','weight','on1','buy','free','on2','runit','rebate','on3','disc','order','qty','qunit','mode'];
+const KEY='promo_calc_v1';
+const money=n=>(Math.round(n*100)/100).toLocaleString('zh-TW',{maximumFractionDigits:2});
+const read=()=>{const s={};for(const id of IDS){const e=$(id);s[id]=e.type==='checkbox'?e.checked:e.type==='number'?parseFloat(e.value)||0:e.value;}return s;};
+let text='';
+function render(){
+  const s=read(), r=calc(s), u=r.u, W=r.W;
+  try{const raw={};for(const id of IDS){const e=$(id);raw[id]=e.type==='checkbox'?e.checked:e.value;}localStorage.setItem(KEY,JSON.stringify(raw));}catch(e){}
+  document.querySelectorAll('.u').forEach(e=>e.textContent=u);
+  [1,2,3].forEach(i=>$('c'+i).classList.toggle('off',!$('on'+i).checked));
+  $('orderRow').hidden=!(s.on2&&s.on3);
+  $('modeRow').hidden=!r.hasGift;
+  $('dischint').textContent=s.on3&&s.disc>0?'（等於原價的 '+money(r.rate*100)+'%）':'（9 折填 9，95 折填 95）';
+  $('warn').textContent=r.warn.join('；');
+  const other=u==='包'?'公斤':'包';
+  const conv=v=>u==='包'?v/W:v*W;
+  const both=v=>money(v)+' 元／'+u+(W?'<br><span class="hint">'+money(conv(v))+' 元／'+other+'</span>':'');
+  const row=(a,b)=>'<tr><td>'+a+'</td><td>'+b+'</td></tr>';
+  const hasP=r.price>0;
+  $('unitTable').innerHTML=!hasP?row('先填原價','—'):
+    row('原價',both(r.price))+row('折讓、打折後',both(r.net))+
+    (r.hasGift?row('<b>再算進贈品（平均）</b><br><span class="hint">剛好買滿 '+r.buy+' 送 '+r.free+' 時</span>','<b>'+both(r.avg)+'</b>'):'');
+  const o=r.order;
+  if(!o){$('order_t').innerHTML=row('填了原價和數量就會算出來','');$('total').textContent='—';text='';return;}
+  const q=n=>{let t=money(n)+' '+u;if(W)t+='（'+money(conv2(n))+' '+other+'）';return t;};
+  const conv2=n=>u==='包'?n*W:n/W;
+  const rows=[['付款數量',q(o.paid)]];
+  if(r.hasGift)rows.push(['贈送',q(o.gift)],['出貨總量',q(o.ship)]);
+  rows.push(['原價金額',money(o.gross)+' 元']);
+  const rl=['折讓金額','－'+money(o.rebateAmt)+' 元'], dl=['打折省下','－'+money(o.discAmt)+' 元'];
+  const both2=[];if(o.rebateAmt>0)both2.push(rl);if(o.discAmt>0.000001)both2.push(dl);
+  if(s.order==='dr')both2.reverse();
+  rows.push(...both2);
+  if(r.hasGift)rows.push(['實際平均單價',money(o.realAvg)+' 元／'+u]);
+  $('order_t').innerHTML=rows.map(x=>row(x[0],x[1])).join('');
+  $('total').textContent='應收 '+o.total.toLocaleString('zh-TW')+' 元';
+  const cond=[];
+  if(r.hasGift)cond.push('買'+r.buy+'送'+r.free);
+  if(s.on2&&s.rebate>0)cond.push('每'+s.runit+'折讓'+s.rebate+'元');
+  if(r.rate<1)cond.push('打'+s.disc+'折');
+  text=['【報價】','原價：'+money(r.price)+' 元／'+u,'優惠：'+(cond.join('、')||'無'),
+    ...rows.map(x=>x[0]+'：'+x[1]),'應收金額：'+o.total.toLocaleString('zh-TW')+' 元'].join('\n');
+}
+try{const raw=JSON.parse(localStorage.getItem(KEY)||'{}');for(const id of IDS){if(!(id in raw))continue;const e=$(id);if(e.type==='checkbox')e.checked=raw[id];else e.value=raw[id];}}catch(e){}
+document.addEventListener('input',e=>{
+  const id=e.target.id;
+  if((id==='buy'||id==='free')&&e.target.value)$('on1').checked=true;
+  if(id==='rebate'&&e.target.value)$('on2').checked=true;
+  if(id==='disc'&&e.target.value)$('on3').checked=true;
+  if(id==='unit'){$('qunit').value=$('unit').value;$('runit').value=$('unit').value;}
+  render();
+});
+$('copy').onclick=async()=>{
+  if(!text){alert('請先填原價和數量');return;}
+  try{await navigator.clipboard.writeText(text);}
+  catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();}
+  $('copy').textContent='已複製 ✓';setTimeout(()=>$('copy').textContent='複製結果（貼到 LINE）',1500);
+};
+$('clear').onclick=()=>{if(!confirm('清除所有輸入？'))return;try{localStorage.removeItem(KEY);}catch(e){}location.reload();};
+render();
+}
+</script>
+</body>
+</html>
